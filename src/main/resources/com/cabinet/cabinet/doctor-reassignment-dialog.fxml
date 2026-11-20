@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.cabinet.cabinet.DoctorReassignmentDialogController"
+      stylesheets="@style.css" styleClass="dialog-root" spacing="16" prefWidth="640" prefHeight="520">
+    <padding><Insets top="24" right="28" bottom="24" left="28"/></padding>
+
+    <!-- Header -->
+    <VBox spacing="4">
+        <Label fx:id="titleLabel" text="Réassignation des rendez-vous" styleClass="card-title"/>
+        <Label fx:id="subtitleLabel" text="Gestion des rendez-vous avant suppression du médecin" styleClass="card-sub"/>
+    </VBox>
+
+    <!-- Alert / Status Banner -->
+    <HBox fx:id="statusBanner" spacing="12" alignment="CENTER_LEFT" styleClass="stat-card">
+        <StackPane fx:id="statusIconWrapper" styleClass="stat-icon-wrapper, stat-icon-blue">
+            <Label fx:id="statusIconText" text="ℹ" styleClass="stat-icon-text-blue"/>
+        </StackPane>
+        <VBox spacing="2" HBox.hgrow="ALWAYS">
+            <Label fx:id="bannerTitle" text="Rendez-vous à réassigner" styleClass="stat-title"/>
+            <Label fx:id="bannerMessage" text="Description" wrapText="true" styleClass="field-label"/>
+        </VBox>
+    </HBox>
+
+    <!-- Appointments Table -->
+    <VBox spacing="8" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT">
+            <Label fx:id="tableHeaderLabel" text="Détails des rendez-vous concernés" styleClass="field-label"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="btnEditSelected" text="Modifier le rendez-vous" styleClass="small-button"
+                    onAction="#onEditSelected" visible="false"/>
+        </HBox>
+
+        <TableView fx:id="appointmentsTable" VBox.vgrow="ALWAYS" styleClass="table-card">
+            <columns>
+                <TableColumn fx:id="colDateHeure" text="DATE &amp; HEURE" prefWidth="130"/>
+                <TableColumn fx:id="colPatient" text="PATIENT" prefWidth="150"/>
+                <TableColumn fx:id="colStatut" text="STATUT ACTUEL" prefWidth="110"/>
+                <TableColumn fx:id="colReplacementOrReason" text="NOUVEAU MÉDECIN / MOTIF" prefWidth="210"/>
+            </columns>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
+        </TableView>
+    </VBox>
+
+    <!-- Bottom Actions -->
+    <HBox spacing="12" alignment="CENTER_RIGHT">
+        <Button fx:id="btnCancel" text="Annuler" styleClass="secondary-button" onAction="#onCancel" minWidth="100"/>
+        <Button fx:id="btnConfirm" text="Confirmer et supprimer" styleClass="danger-button" onAction="#onConfirm" minWidth="180"/>
+    </HBox>
+</VBox>

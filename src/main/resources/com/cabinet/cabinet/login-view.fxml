@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.cabinet.cabinet.LoginController"
+      stylesheets="@style.css" styleClass="root-pane">
+
+    <!-- Left: brand panel with modern SaaS aesthetics -->
+    <VBox styleClass="brand-panel" prefWidth="480" spacing="20" alignment="CENTER_LEFT">
+        <padding><Insets top="48" right="48" bottom="48" left="48"/></padding>
+        
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <StackPane styleClass="brand-badge">
+                <Label text="🏥" styleClass="brand-badge-icon"/>
+            </StackPane>
+            <VBox spacing="2">
+                <Label text="Cabinet Médical" styleClass="brand-logo"/>
+                <Label text="Next-Gen Clinical Management" styleClass="brand-sub-badge"/>
+            </VBox>
+        </HBox>
+
+        <Region prefHeight="10"/>
+
+        <Label text="L'espace de santé moderne et connecté" styleClass="brand-title" wrapText="true"/>
+        <Label text="Pilotez facilement vos consultations, suivez vos patients en temps réel et optimisez le planning de votre équipe médicale."
+               styleClass="brand-sub" wrapText="true"/>
+
+        <Region prefHeight="16"/>
+
+        <VBox spacing="10">
+            <HBox spacing="10" alignment="CENTER_LEFT" styleClass="feature-pill">
+                <Label text="⚡" styleClass="feature-pill-text"/>
+                <Label text="Prise de rendez-vous fluide et instantanée" styleClass="feature-pill-text"/>
+            </HBox>
+            <HBox spacing="10" alignment="CENTER_LEFT" styleClass="feature-pill">
+                <Label text="🔒" styleClass="feature-pill-text"/>
+                <Label text="Données cliniques sécurisées et conformes" styleClass="feature-pill-text"/>
+            </HBox>
+            <HBox spacing="10" alignment="CENTER_LEFT" styleClass="feature-pill">
+                <Label text="📊" styleClass="feature-pill-text"/>
+                <Label text="Tableau de bord et indicateurs en temps réel" styleClass="feature-pill-text"/>
+            </HBox>
+        </VBox>
+    </VBox>
+
+    <!-- Right: modern login form card -->
+    <VBox styleClass="form-panel" HBox.hgrow="ALWAYS" alignment="CENTER">
+        <VBox styleClass="card" maxWidth="380" spacing="14">
+            <VBox spacing="4">
+                <Label text="Bienvenue 👋" styleClass="card-title"/>
+                <Label text="Connectez-vous pour accéder à votre espace" styleClass="card-sub"/>
+            </VBox>
+
+            <Region prefHeight="4"/>
+
+            <VBox spacing="6">
+                <Label text="Nom d'utilisateur" styleClass="field-label"/>
+                <TextField fx:id="usernameField" promptText="Ex: admin"/>
+            </VBox>
+
+            <VBox spacing="6">
+                <Label text="Mot de passe" styleClass="field-label"/>
+                <PasswordField fx:id="passwordField" promptText="••••••••" onAction="#onLogin"/>
+            </VBox>
+
+            <Label fx:id="errorLabel" styleClass="error-label" visible="false"/>
+            
+            <Button text="Se connecter →" styleClass="primary-button"
+                    maxWidth="Infinity" onAction="#onLogin"/>
+        </VBox>
+    </VBox>
+</HBox>

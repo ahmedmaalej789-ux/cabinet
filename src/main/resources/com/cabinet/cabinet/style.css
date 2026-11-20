@@ -1,0 +1,517 @@
+/* ==========================================================================
+   NOBLE & PRESTIGE DESIGN SYSTEM - ROYAL EMERALD & CHAMPAGNE GOLD
+   Theme: Deep Malachite Emerald, Polished Imperial Gold & Champagne Accents, Warm Alabaster Canvas
+   ========================================================================== */
+
+.root-pane {
+    -fx-font-family: "Georgia", "Palatino Linotype", "Palatino", "Segoe UI", -apple-system, sans-serif;
+    -fx-background-color: #f8f6f0;
+}
+
+/* ==========================================================================
+   SIDEBAR & NOBLE NAVIGATION
+   ========================================================================== */
+.sidebar {
+    -fx-background-color: linear-gradient(to bottom, #041d17 0%, #082920 60%, #041914 100%);
+    -fx-border-color: transparent rgba(212, 175, 55, 0.22) transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.brand-container {
+    -fx-padding: 0 0 18 0;
+    -fx-border-color: transparent transparent rgba(212, 175, 55, 0.18) transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.brand-badge {
+    -fx-background-color: linear-gradient(to bottom right, #fceda6 0%, #d4af37 50%, #9a761e 100%);
+    -fx-background-radius: 12;
+    -fx-min-width: 38;
+    -fx-min-height: 38;
+    -fx-max-width: 38;
+    -fx-max-height: 38;
+    -fx-alignment: CENTER;
+    -fx-effect: dropshadow(gaussian, rgba(212, 175, 55, 0.5), 14, 0, 0, 3);
+}
+
+.brand-badge-icon {
+    -fx-text-fill: #041d17;
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+.brand-logo {
+    -fx-text-fill: #fcfaf4;
+    -fx-font-size: 17px;
+    -fx-font-weight: 800;
+    -fx-font-family: "Georgia", "Palatino Linotype", serif;
+}
+
+.brand-sub-badge {
+    -fx-text-fill: #fceda6;
+    -fx-font-size: 10px;
+    -fx-font-weight: 700;
+    -fx-background-color: rgba(212, 175, 55, 0.15);
+    -fx-border-color: rgba(212, 175, 55, 0.35);
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-background-radius: 6;
+    -fx-padding: 2 7;
+}
+
+.nav-section-title {
+    -fx-text-fill: #85a297;
+    -fx-font-size: 10px;
+    -fx-font-weight: 800;
+    -fx-text-transform: uppercase;
+    -fx-padding: 14 12 6 12;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #b8ccc4;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 11 16;
+    -fx-background-radius: 10;
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-cursor: hand;
+}
+
+.nav-button:hover {
+    -fx-background-color: rgba(212, 175, 55, 0.10);
+    -fx-text-fill: #ffffff;
+}
+
+.nav-active, .nav-active:hover {
+    -fx-background-color: linear-gradient(to right, #c59b27 0%, #f3d478 100%);
+    -fx-text-fill: #041d17;
+    -fx-font-weight: 800;
+    -fx-effect: dropshadow(gaussian, rgba(212, 175, 55, 0.4), 12, 0, 0, 3);
+}
+
+.nav-logout {
+    -fx-text-fill: #f87171;
+}
+
+.nav-logout:hover {
+    -fx-background-color: rgba(220, 38, 38, 0.18);
+    -fx-text-fill: #fca5a5;
+}
+
+/* ==========================================================================
+   CONTENT AREA & HEADERS
+   ========================================================================== */
+.content-area {
+    -fx-background-color: #f8f6f0;
+    -fx-padding: 28 32;
+}
+
+.page-title {
+    -fx-font-size: 26px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #0a1f18;
+    -fx-font-family: "Georgia", "Palatino Linotype", "Palatino", serif;
+}
+
+.page-subtitle {
+    -fx-text-fill: #61736c;
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+}
+
+/* ==========================================================================
+   NOBLE BENTO KPI / STATS CARDS
+   ========================================================================== */
+.stat-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 14;
+    -fx-border-color: #e6ded0;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-padding: 18 22;
+    -fx-effect: dropshadow(gaussian, rgba(16, 38, 30, 0.04), 16, 0, 0, 4);
+}
+
+.stat-icon-wrapper {
+    -fx-min-width: 44;
+    -fx-min-height: 44;
+    -fx-max-width: 44;
+    -fx-max-height: 44;
+    -fx-background-radius: 12;
+    -fx-alignment: CENTER;
+}
+
+.stat-icon-blue   { -fx-background-color: #fef8ec; -fx-border-color: #f8e5bd; -fx-border-radius: 12; -fx-border-width: 1; }
+.stat-icon-green  { -fx-background-color: #ecfdf5; -fx-border-color: #a7f3d0; -fx-border-radius: 12; -fx-border-width: 1; }
+.stat-icon-purple { -fx-background-color: #f5f3ff; -fx-border-color: #ddd6fe; -fx-border-radius: 12; -fx-border-width: 1; }
+.stat-icon-amber  { -fx-background-color: #fef6ee; -fx-border-color: #fed7aa; -fx-border-radius: 12; -fx-border-width: 1; }
+
+.stat-icon-text-blue   { -fx-text-fill: #b48419; -fx-font-size: 19px; }
+.stat-icon-text-green  { -fx-text-fill: #047857; -fx-font-size: 19px; }
+.stat-icon-text-purple { -fx-text-fill: #6d28d9; -fx-font-size: 19px; }
+.stat-icon-text-amber  { -fx-text-fill: #c2410c; -fx-font-size: 19px; }
+
+.stat-title {
+    -fx-text-fill: #707e77;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+}
+
+.stat-value {
+    -fx-text-fill: #0a1f18;
+    -fx-font-size: 25px;
+    -fx-font-weight: 800;
+    -fx-font-family: "Georgia", "Palatino Linotype", serif;
+}
+
+.stat-badge-positive {
+    -fx-text-fill: #047857;
+    -fx-background-color: #ecfdf5;
+    -fx-border-color: #a7f3d0;
+    -fx-border-radius: 999;
+    -fx-border-width: 1;
+    -fx-background-radius: 999;
+    -fx-padding: 2 8;
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+}
+
+.stat-badge-neutral {
+    -fx-text-fill: #5a6b64;
+    -fx-background-color: #f3efe6;
+    -fx-border-color: #e2dbcd;
+    -fx-border-radius: 999;
+    -fx-border-width: 1;
+    -fx-background-radius: 999;
+    -fx-padding: 2 8;
+    -fx-font-size: 11px;
+    -fx-font-weight: 600;
+}
+
+/* ==========================================================================
+   CARDS & PANELS
+   ========================================================================== */
+.card, .table-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 16;
+    -fx-border-color: #e6ded0;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-padding: 22;
+    -fx-effect: dropshadow(gaussian, rgba(16, 38, 30, 0.05), 18, 0, 0, 4);
+}
+
+.card-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #0a1f18;
+    -fx-font-family: "Georgia", "Palatino Linotype", "Palatino", serif;
+}
+
+.card-sub {
+    -fx-text-fill: #61736c;
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+}
+
+.field-label {
+    -fx-text-fill: #2f4039;
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+}
+
+/* ==========================================================================
+   INPUTS & CONTROLS
+   ========================================================================== */
+.text-field, .password-field, .combo-box, .date-picker {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 10;
+    -fx-border-color: #d8d0c2;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 10 15;
+    -fx-font-size: 13px;
+    -fx-text-fill: #0a1f18;
+    -fx-prompt-text-fill: #9ea9a4;
+}
+
+.text-field:focused, .password-field:focused, .combo-box:focused, .date-picker:focused {
+    -fx-border-color: #c59b27;
+    -fx-effect: dropshadow(gaussian, rgba(212, 175, 55, 0.35), 8, 0, 0, 0);
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: #0a1f18;
+    -fx-padding: 0;
+}
+
+.date-picker > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 4;
+}
+
+/* ==========================================================================
+   BUTTONS (NOBLE CHAMPAGNE GOLD & REFINED TONES)
+   ========================================================================== */
+.primary-button {
+    -fx-background-color: linear-gradient(to right, #c59b27 0%, #e8ca6b 100%);
+    -fx-text-fill: #041d17;
+    -fx-font-weight: 800;
+    -fx-font-size: 13px;
+    -fx-background-radius: 10;
+    -fx-padding: 10 20;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(212, 175, 55, 0.4), 10, 0, 0, 3);
+}
+
+.primary-button:hover {
+    -fx-background-color: linear-gradient(to right, #ad8519 0%, #d9ba55 100%);
+}
+
+.secondary-button {
+    -fx-background-color: #ffffff;
+    -fx-text-fill: #2f4039;
+    -fx-font-weight: 700;
+    -fx-font-size: 13px;
+    -fx-border-color: #d8d0c2;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 10 18;
+    -fx-cursor: hand;
+}
+
+.secondary-button:hover {
+    -fx-background-color: #fbfaf7;
+    -fx-border-color: #c59b27;
+    -fx-text-fill: #0a1f18;
+}
+
+.danger-button {
+    -fx-background-color: #fdf2f2;
+    -fx-text-fill: #991b1b;
+    -fx-font-weight: 700;
+    -fx-font-size: 13px;
+    -fx-border-color: #fecaca;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 10 18;
+    -fx-cursor: hand;
+}
+
+.danger-button:hover {
+    -fx-background-color: #fee2e2;
+    -fx-border-color: #f87171;
+}
+
+.small-button {
+    -fx-background-color: #fef8eb;
+    -fx-text-fill: #996515;
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+    -fx-border-color: #fae4b5;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-background-radius: 8;
+    -fx-padding: 6 13;
+    -fx-cursor: hand;
+}
+
+.small-button:hover {
+    -fx-background-color: #fceecb;
+    -fx-border-color: #d4af37;
+}
+
+.small-danger-button {
+    -fx-background-color: #fdf2f2;
+    -fx-text-fill: #991b1b;
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+    -fx-border-color: #fecaca;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-background-radius: 8;
+    -fx-padding: 6 13;
+    -fx-cursor: hand;
+}
+
+.small-danger-button:hover {
+    -fx-background-color: #fee2e2;
+}
+
+/* ==========================================================================
+   STATUS BADGES (JEWEL PILLS)
+   ========================================================================== */
+.badge {
+    -fx-background-radius: 999;
+    -fx-padding: 4 12;
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+}
+
+.badge-planifie {
+    -fx-background-color: #fef8eb;
+    -fx-text-fill: #996515;
+    -fx-border-color: #fae4b5;
+    -fx-border-radius: 999;
+    -fx-border-width: 1;
+}
+
+.badge-effectue {
+    -fx-background-color: #ecfdf5;
+    -fx-text-fill: #047857;
+    -fx-border-color: #a7f3d0;
+    -fx-border-radius: 999;
+    -fx-border-width: 1;
+}
+
+.badge-annule {
+    -fx-background-color: #fdf2f2;
+    -fx-text-fill: #991b1b;
+    -fx-border-color: #fecaca;
+    -fx-border-radius: 999;
+    -fx-border-width: 1;
+}
+
+/* ==========================================================================
+   NOBLE DATA TABLE
+   ========================================================================== */
+.table-view {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #f6f2e9;
+    -fx-background-radius: 12 12 0 0;
+    -fx-border-color: transparent transparent #e6ded0 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-size: 46;
+    -fx-border-color: transparent;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #5a6b64;
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 0 0 14;
+}
+
+.table-view .table-row-cell {
+    -fx-background-color: #ffffff;
+    -fx-border-color: transparent transparent #f5f0e6 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-cell-size: 52;
+}
+
+.table-view .table-row-cell:odd {
+    -fx-background-color: #ffffff;
+}
+
+.table-view .table-row-cell:hover {
+    -fx-background-color: #fbf9f4;
+}
+
+.table-view .table-row-cell:selected {
+    -fx-background-color: #fef8ec;
+}
+
+.table-view .table-row-cell:empty {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.table-view .table-cell {
+    -fx-text-fill: #192b24;
+    -fx-font-size: 13px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 0 0 14;
+    -fx-border-color: transparent;
+}
+
+.table-view .table-row-cell:selected .table-cell {
+    -fx-text-fill: #85580f;
+    -fx-font-weight: 700;
+}
+
+.table-view .placeholder .label {
+    -fx-text-fill: #9ea9a4;
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+}
+
+/* ==========================================================================
+   SCROLLBARS
+   ========================================================================== */
+.scroll-bar { -fx-background-color: transparent; }
+.scroll-bar .track { -fx-background-color: transparent; -fx-border-color: transparent; }
+.scroll-bar .thumb { -fx-background-color: #d8d0c2; -fx-background-radius: 6; }
+.scroll-bar .thumb:hover { -fx-background-color: #c59b27; }
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button { -fx-padding: 0; -fx-background-color: transparent; }
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow { -fx-padding: 0; -fx-shape: ""; }
+
+/* ==========================================================================
+   LOGIN VIEW NOBLE STYLING
+   ========================================================================== */
+.brand-panel {
+    -fx-background-color: linear-gradient(to bottom right, #021410 0%, #082c23 60%, #031713 100%);
+    -fx-border-color: transparent rgba(212, 175, 55, 0.22) transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.brand-title {
+    -fx-text-fill: #fcfaf4;
+    -fx-font-size: 34px;
+    -fx-font-weight: 900;
+    -fx-font-family: "Georgia", "Palatino Linotype", "Palatino", serif;
+}
+
+.brand-sub {
+    -fx-text-fill: #b3c7bf;
+    -fx-font-size: 14px;
+    -fx-line-spacing: 4px;
+}
+
+.feature-pill {
+    -fx-background-color: rgba(212, 175, 55, 0.08);
+    -fx-background-radius: 10;
+    -fx-padding: 10 14;
+    -fx-border-color: rgba(212, 175, 55, 0.25);
+    -fx-border-radius: 10;
+}
+
+.feature-pill-text {
+    -fx-text-fill: #f0ebe1;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+}
+
+.form-panel {
+    -fx-background-color: #f8f6f0;
+}
+
+.error-label {
+    -fx-text-fill: #991b1b;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+}
+
+.success-label {
+    -fx-text-fill: #047857;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+}
+
+.dialog-root {
+    -fx-background-color: #ffffff;
+}

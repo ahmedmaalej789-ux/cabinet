@@ -1,0 +1,107 @@
+package com.cabinet.cabinet;
+
+import com.cabinet.cabinet.dao.PatientDAO;
+import com.cabinet.cabinet.model.Patient;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.layout.HBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+
+import java.io.IOException;
+import java.sql.SQLException;
+import java.time.format.DateTimeFormatter;
+
+public class PatientsController {
+    @FXML private TextField searchField;
+    @FXML private TableView<Patient> table;
+    @FXML private TableColumn<Patient, String> colTelephone, colNom, colPrenom, colNaissance;
+    @FXML private TableColumn<Patient, Void> colActions;
+
+    private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private final PatientDAO dao = new PatientDAO();
+    private final ObservableList<Patient> data = FXCollections.observableArrayList();
+
+    @FXML
+    private void initialize() {
+        colTelephone.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTelephone()));
+        colNom.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNom()));
+        colPrenom.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getPrenom()));
+        colNaissance.setCellValueFactory(c ->
+                new SimpleStringProperty(FMT.format(c.getValue().getDateNaissance())));
+
+        colActions.setCellFactory(col -> new TableCell<>() {
+            private final Button edit = new Button("Modifier");
+            private final Button del = new Button("Supprimer");
+            private final HBox box = new HBox(8, edit, del);
+            {
+                edit.getStyleClass().add("small-button");
+                del.getStyleClass().add("small-danger-button");
+                edit.setOnAction(e -> openDialog(getTableView().getItems().get(getIndex())));
+                del.setOnAction(e -> delete(getTableView().getItems().get(getIndex())));
+            }
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty ? null : box);
+            }
+        });
+
+        table.setPlaceholder(new Label("Aucun patient trouvé"));
+        table.setItems(data);
+        searchField.textProperty().addListener((obs, old, val) -> loadData());
+        loadData();
+    }
+
+    private void loadData() {
+        try {
+            String k = searchField.getText().trim();
+            data.setAll(k.isEmpty() ? dao.findAll() : dao.search(k));
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML private void onAjouter() { openDialog(null); }
+
+    private void openDialog(Patient p) {
+        try {
+            FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("patient-dialog.fxml"));
+            Scene scene = new Scene(loader.load());
+            PatientDialogController ctrl = loader.getController();
+            if (p != null) ctrl.setPatient(p);
+
+            Stage dialog = new Stage();
+            dialog.initOwner(table.getScene().getWindow());
+            dialog.initModality(Modality.APPLICATION_MODAL);
+            dialog.setTitle(p == null ? "Ajouter un patient" : "Modifier le patient");
+            dialog.setResizable(false);
+            dialog.setScene(scene);
+            dialog.showAndWait();
+
+            if (ctrl.isSaved()) loadData();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void delete(Patient p) {
+        Alert a = new Alert(Alert.AlertType.CONFIRMATION,
+                "Supprimer " + p.getNom() + " " + p.getPrenom()
+                        + " ?\nSes rendez-vous seront aussi supprimés.",
+                ButtonType.YES, ButtonType.NO);
+        a.setHeaderText(null);
+        if (a.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) return;
+        try {
+            dao.delete(p.getTelephone());
+            loadData();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+}

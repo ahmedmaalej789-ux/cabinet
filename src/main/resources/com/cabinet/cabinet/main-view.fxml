@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.cabinet.cabinet.MainController"
+            stylesheets="@style.css" styleClass="root-pane">
+    <left>
+        <VBox styleClass="sidebar" prefWidth="240" spacing="8">
+            <padding><Insets top="24" right="16" bottom="24" left="16"/></padding>
+            
+            <!-- Brand header -->
+            <VBox spacing="8" styleClass="brand-container">
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <StackPane styleClass="brand-badge">
+                        <Label text="🏥" styleClass="brand-badge-icon"/>
+                    </StackPane>
+                    <VBox spacing="2">
+                        <Label text="Cabinet Médical" styleClass="brand-logo"/>
+                        <Label text="Original" styleClass="brand-sub-badge"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+
+            <Region prefHeight="8"/>
+            <Label text="Menu Principal" styleClass="nav-section-title"/>
+
+            <Button fx:id="btnMedecins" text="🩺  Médecins" styleClass="nav-button"
+                    maxWidth="Infinity" onAction="#showMedecins"/>
+            <Button fx:id="btnPatients" text="👥  Patients" styleClass="nav-button"
+                    maxWidth="Infinity" onAction="#showPatients"/>
+            <Button fx:id="btnRdv" text="📅  Rendez-vous" styleClass="nav-button"
+                    maxWidth="Infinity" onAction="#showRdv"/>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <!-- Logout button -->
+            <Button text="🚪  Déconnexion" styleClass="nav-button, nav-logout"
+                    maxWidth="Infinity" onAction="#onLogout"/>
+        </VBox>
+    </left>
+    <center>
+        <StackPane fx:id="contentArea" styleClass="content-area"/>
+    </center>
+</BorderPane>

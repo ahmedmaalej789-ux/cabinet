@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.cabinet.cabinet.PatientDialogController"
+      stylesheets="@style.css" styleClass="dialog-root" spacing="12" prefWidth="420">
+    <padding><Insets top="28" right="28" bottom="28" left="28"/></padding>
+
+    <VBox spacing="4">
+        <Label fx:id="titleLabel" text="Ajouter un patient" styleClass="card-title"/>
+        <Label text="Remplissez les informations du patient" styleClass="card-sub"/>
+    </VBox>
+
+    <Region prefHeight="4"/>
+
+    <VBox spacing="6">
+        <Label text="Numéro de téléphone" styleClass="field-label"/>
+        <TextField fx:id="telephoneField" promptText="Ex: 0612345678"/>
+    </VBox>
+
+    <VBox spacing="6">
+        <Label text="Nom" styleClass="field-label"/>
+        <TextField fx:id="nomField" promptText="Ex: Dupont"/>
+    </VBox>
+
+    <VBox spacing="6">
+        <Label text="Prénom" styleClass="field-label"/>
+        <TextField fx:id="prenomField" promptText="Ex: Jean"/>
+    </VBox>
+
+    <VBox spacing="6">
+        <Label text="Date de naissance" styleClass="field-label"/>
+        <DatePicker fx:id="datePicker" promptText="jj/mm/aaaa" maxWidth="Infinity"/>
+    </VBox>
+
+    <Label fx:id="messageLabel" styleClass="error-label" wrapText="true"/>
+
+    <Region prefHeight="4"/>
+
+    <HBox spacing="10">
+        <Button text="Annuler" styleClass="secondary-button"
+                HBox.hgrow="ALWAYS" maxWidth="Infinity" onAction="#onAnnuler"/>
+        <Button text="Enregistrer" styleClass="primary-button"
+                HBox.hgrow="ALWAYS" maxWidth="Infinity" onAction="#onEnregistrer"/>
+    </HBox>
+</VBox>
