@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.cabinet.cabinet.UtilisateurDialogController"
+      stylesheets="@style.css" styleClass="dialog-root" spacing="12" prefWidth="420">
+    <padding><Insets top="28" right="28" bottom="28" left="28"/></padding>
+
+    <VBox spacing="4">
+        <Label fx:id="titleLabel" text="Nouvel utilisateur" styleClass="card-title"/>
+        <Label fx:id="subtitleLabel" text="Créez un compte administrateur ou secrétaire" styleClass="card-sub"/>
+    </VBox>
+
+    <Region prefHeight="4"/>
+
+    <VBox spacing="6">
+        <Label text="Nom d'utilisateur" styleClass="field-label"/>
+        <TextField fx:id="usernameField" promptText="Ex: secretaire2"/>
+    </VBox>
+
+    <VBox spacing="6">
+        <Label text="Nom complet" styleClass="field-label"/>
+        <TextField fx:id="nomField" promptText="Ex: Amel Trabelsi"/>
+    </VBox>
+
+    <VBox spacing="6">
+        <Label text="Rôle" styleClass="field-label"/>
+        <ComboBox fx:id="roleBox" maxWidth="Infinity"/>
+    </VBox>
+
+    <VBox spacing="6">
+        <Label fx:id="passwordLabel" text="Mot de passe" styleClass="field-label"/>
+        <PasswordField fx:id="passwordField" promptText="6 caractères minimum"/>
+    </VBox>
+
+    <VBox spacing="6">
+        <Label text="Confirmer le mot de passe" styleClass="field-label"/>
+        <PasswordField fx:id="confirmField" promptText="••••••"/>
+    </VBox>
+
+    <Label fx:id="messageLabel" styleClass="error-label" wrapText="true"/>
+
+    <HBox spacing="10">
+        <Button text="Annuler" styleClass="secondary-button"
+                HBox.hgrow="ALWAYS" maxWidth="Infinity" onAction="#onAnnuler"/>
+        <Button text="Enregistrer" styleClass="primary-button"
+                HBox.hgrow="ALWAYS" maxWidth="Infinity" onAction="#onEnregistrer"/>
+    </HBox>
+</VBox>
