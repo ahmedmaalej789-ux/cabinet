@@ -6,41 +6,55 @@
 <BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.cabinet.cabinet.MainController"
             stylesheets="@style.css" styleClass="root-pane">
+
     <left>
-        <VBox styleClass="sidebar" prefWidth="240" spacing="8">
-            <padding><Insets top="24" right="16" bottom="24" left="16"/></padding>
-            
-            <!-- Brand header -->
-            <VBox spacing="8" styleClass="brand-container">
-                <HBox spacing="12" alignment="CENTER_LEFT">
-                    <StackPane styleClass="brand-badge">
-                        <Label text="🏥" styleClass="brand-badge-icon"/>
-                    </StackPane>
-                    <VBox spacing="2">
-                        <Label text="Cabinet Médical" styleClass="brand-logo"/>
-                        <Label text="Original" styleClass="brand-sub-badge"/>
-                    </VBox>
-                </HBox>
-            </VBox>
+        <VBox styleClass="rail" prefWidth="88" minWidth="88" maxWidth="88" spacing="6" alignment="TOP_CENTER">
+            <StackPane styleClass="rail-brand">
+                <Label text="✚" styleClass="rail-brand-icon"/>
+            </StackPane>
+            <Region prefHeight="16"/>
 
-            <Region prefHeight="8"/>
-            <Label text="Menu Principal" styleClass="nav-section-title"/>
-
-            <Button fx:id="btnMedecins" text="🩺  Médecins" styleClass="nav-button"
-                    maxWidth="Infinity" onAction="#showMedecins"/>
-            <Button fx:id="btnPatients" text="👥  Patients" styleClass="nav-button"
-                    maxWidth="Infinity" onAction="#showPatients"/>
-            <Button fx:id="btnRdv" text="📅  Rendez-vous" styleClass="nav-button"
-                    maxWidth="Infinity" onAction="#showRdv"/>
-
-            <Region VBox.vgrow="ALWAYS"/>
-
-            <!-- Logout button -->
-            <Button text="🚪  Déconnexion" styleClass="nav-button, nav-logout"
-                    maxWidth="Infinity" onAction="#onLogout"/>
+            <Button fx:id="btnRdv" text="Rendez-vous" contentDisplay="TOP" styleClass="rail-button"
+                    maxWidth="Infinity" onAction="#showRdv">
+                <graphic><Label text="📅" styleClass="rail-icon"/></graphic>
+            </Button>
+            <Button fx:id="btnPatients" text="Patients" contentDisplay="TOP" styleClass="rail-button"
+                    maxWidth="Infinity" onAction="#showPatients">
+                <graphic><Label text="👥" styleClass="rail-icon"/></graphic>
+            </Button>
+            <Button fx:id="btnMedecins" text="Médecins" contentDisplay="TOP" styleClass="rail-button"
+                    maxWidth="Infinity" onAction="#showMedecins">
+                <graphic><Label text="🩺" styleClass="rail-icon"/></graphic>
+            </Button>
+            <Button fx:id="btnUtilisateurs" text="Utilisateurs" contentDisplay="TOP" styleClass="rail-button"
+                    maxWidth="Infinity" onAction="#showUtilisateurs">
+                <graphic><Label text="🔑" styleClass="rail-icon"/></graphic>
+            </Button>
         </VBox>
     </left>
+
     <center>
-        <StackPane fx:id="contentArea" styleClass="content-area"/>
+        <VBox>
+            <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="12">
+                <VBox spacing="2">
+                    <Label fx:id="pageTitle" styleClass="topbar-title"/>
+                    <Label fx:id="pageSubtitle" styleClass="topbar-sub"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="themeToggle" styleClass="icon-button" onAction="#onToggleTheme"/>
+                <HBox styleClass="user-chip" spacing="10" alignment="CENTER_LEFT">
+                    <StackPane styleClass="user-avatar">
+                        <Label fx:id="userAvatarLabel" text="?" styleClass="user-avatar-text"/>
+                    </StackPane>
+                    <VBox spacing="1">
+                        <Label fx:id="userNameLabel" text="Utilisateur" styleClass="user-name"/>
+                        <Label fx:id="userRoleLabel" text="ROLE" styleClass="user-role"/>
+                    </VBox>
+                </HBox>
+                <Button text="Déconnexion" styleClass="ghost-danger" onAction="#onLogout"/>
+            </HBox>
+
+            <StackPane fx:id="contentArea" styleClass="content-area" VBox.vgrow="ALWAYS"/>
+        </VBox>
     </center>
 </BorderPane>

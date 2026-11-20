@@ -1,58 +1,110 @@
 package com.cabinet.cabinet;
 
+import com.cabinet.cabinet.model.Utilisateur;
+import com.cabinet.cabinet.service.ThemeManager;
+import com.cabinet.cabinet.service.UserSession;
+import javafx.animation.FadeTransition;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import java.io.IOException;
 
 public class MainController {
     @FXML private StackPane contentArea;
-    @FXML private Button btnMedecins, btnPatients, btnRdv;
+    @FXML private Button btnRdv, btnPatients, btnMedecins, btnUtilisateurs, themeToggle;
+    @FXML private Label pageTitle, pageSubtitle, userNameLabel, userRoleLabel, userAvatarLabel;
+
+    private Button[] railButtons;
 
     @FXML
     private void initialize() {
-        showMedecins();
+        railButtons = new Button[]{btnRdv, btnPatients, btnMedecins, btnUtilisateurs};
+
+        ThemeManager theme = ThemeManager.getInstance();
+        updateThemeIcon();
+        theme.themeProperty().addListener((obs, o, n) -> updateThemeIcon());
+
+        UserSession session = UserSession.getInstance();
+        Utilisateur user = session.getCurrentUser();
+        if (user != null) {
+            String name = user.getNomComplet();
+            userNameLabel.setText(name);
+            userRoleLabel.setText(user.getRole().getLabel().toUpperCase());
+            userAvatarLabel.setText(name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase());
+        }
+
+        if (!session.isAdmin()) {
+            hide(btnMedecins);
+            hide(btnUtilisateurs);
+        }
+
+        showRdv();
     }
 
-    @FXML private void showMedecins() { loadPage("medecins-view.fxml", btnMedecins); }
-    @FXML private void showPatients() { loadPage("patients-view.fxml", btnPatients); }
-    @FXML private void showRdv() { loadPage("rdv-view.fxml", btnRdv); }
+    private void hide(Button b) {
+        b.setVisible(false);
+        b.setManaged(false);
+    }
 
-    private void loadPage(String fxml, Button active) {
+    @FXML private void showRdv() {
+        loadPage("rdv-view.fxml", btnRdv, "Rendez-vous", "Planning et suivi des consultations");
+    }
+
+    @FXML private void showPatients() {
+        loadPage("patients-view.fxml", btnPatients, "Patients", "Dossiers et coordonnées des patients");
+    }
+
+    @FXML private void showMedecins() {
+        if (!UserSession.getInstance().isAdmin()) return;
+        loadPage("medecins-view.fxml", btnMedecins, "Médecins", "Corps médical et spécialités");
+    }
+
+    @FXML private void showUtilisateurs() {
+        if (!UserSession.getInstance().isAdmin()) return;
+        loadPage("utilisateurs-view.fxml", btnUtilisateurs, "Utilisateurs", "Comptes administrateurs et secrétaires");
+    }
+
+    private void loadPage(String fxml, Button active, String title, String subtitle) {
         try {
             Node page = new FXMLLoader(HelloApplication.class.getResource(fxml)).load();
-            setPage(page, active);
+            contentArea.getChildren().setAll(page);
+            pageTitle.setText(title);
+            pageSubtitle.setText(subtitle);
+            for (Button b : railButtons) {
+                b.getStyleClass().remove("rail-active");
+            }
+            active.getStyleClass().add("rail-active");
+
+            FadeTransition fade = new FadeTransition(Duration.millis(180), page);
+            fade.setFromValue(0);
+            fade.setToValue(1);
+            fade.play();
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    private void placeholder(String title, Button active) {
-        Label l = new Label(title);
-        l.getStyleClass().add("page-title");
-        StackPane.setAlignment(l, Pos.TOP_LEFT);
-        setPage(l, active);
+    private void updateThemeIcon() {
+        themeToggle.setText(ThemeManager.getInstance().isDark() ? "☀" : "☾");
     }
 
-    private void setPage(Node node, Button active) {
-        contentArea.getChildren().setAll(node);
-        for (Button b : new Button[]{btnMedecins, btnPatients, btnRdv}) {
-            b.getStyleClass().remove("nav-active");
-        }
-        active.getStyleClass().add("nav-active");
+    @FXML
+    private void onToggleTheme() {
+        ThemeManager.getInstance().toggleTheme();
     }
 
     @FXML
     private void onLogout() throws IOException {
+        UserSession.getInstance().logout();
         FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("login-view.fxml"));
         Stage stage = (Stage) contentArea.getScene().getWindow();
-        stage.setScene(new Scene(loader.load(), 960, 600));
+        stage.setScene(new Scene(loader.load(), 1180, 740));
     }
 }

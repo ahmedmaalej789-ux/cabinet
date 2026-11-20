@@ -1,23 +1,32 @@
 package com.cabinet.cabinet;
 
+import com.cabinet.cabinet.dao.UtilisateurDAO;
+import com.cabinet.cabinet.model.Utilisateur;
+import com.cabinet.cabinet.service.ThemeManager;
+import com.cabinet.cabinet.service.UserSession;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import com.cabinet.cabinet.dao.UtilisateurDAO;
-import java.sql.SQLException;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
 import javafx.stage.Stage;
+
 import java.io.IOException;
+import java.sql.SQLException;
+import java.util.Optional;
 
 public class LoginController {
     @FXML private TextField usernameField;
     @FXML private PasswordField passwordField;
     @FXML private Label errorLabel;
 
-    @FXML
     private final UtilisateurDAO utilisateurDAO = new UtilisateurDAO();
+
+    @FXML
+    private void initialize() {
+        ThemeManager.getInstance(); // starts the app-wide theme handling
+    }
 
     @FXML
     private void onLogin() {
@@ -31,12 +40,14 @@ public class LoginController {
         }
 
         try {
-            if (utilisateurDAO.authenticate(u, p)) {
+            Optional<Utilisateur> user = utilisateurDAO.authenticateUser(u, p);
+            if (user.isPresent()) {
+                UserSession.getInstance().login(user.get());
                 errorLabel.setVisible(false);
                 try {
                     FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("main-view.fxml"));
                     Stage stage = (Stage) usernameField.getScene().getWindow();
-                    stage.setScene(new Scene(loader.load(), 1100, 700));
+                    stage.setScene(new Scene(loader.load(), 1180, 740));
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
