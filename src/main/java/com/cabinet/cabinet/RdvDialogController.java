@@ -6,6 +6,8 @@ import com.cabinet.cabinet.dao.RendezVousDAO;
 import com.cabinet.cabinet.model.Medecin;
 import com.cabinet.cabinet.model.Patient;
 import com.cabinet.cabinet.model.RendezVous;
+import com.cabinet.cabinet.service.DoctorScheduleService;
+import com.cabinet.cabinet.service.NotificationService;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
@@ -29,6 +31,8 @@ public class RdvDialogController {
 
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private final RendezVousDAO dao = new RendezVousDAO();
+    private final DoctorScheduleService scheduleService = new DoctorScheduleService();
+    private final NotificationService notificationService = new NotificationService();
     private boolean editMode = false;
     private int rdvId = 0;
     private boolean saved = false;
@@ -38,6 +42,8 @@ public class RdvDialogController {
         try {
             medecinBox.setItems(FXCollections.observableArrayList(new MedecinDAO().findAll()));
             patientBox.setItems(FXCollections.observableArrayList(new PatientDAO().findAll()));
+        } catch (IllegalArgumentException e) {
+            messageLabel.setText(e.getMessage());
         } catch (SQLException e) {
             messageLabel.setText("Erreur de base de données.");
             e.printStackTrace();
@@ -96,6 +102,24 @@ public class RdvDialogController {
         statutBox.setValue(r.getStatut());
     }
 
+    public void setCreationSlot(java.time.LocalDate date,
+                                java.time.LocalTime time,
+                                Medecin doctor) {
+        editMode = false;
+        rdvId = 0;
+        titleLabel.setText("Nouveau rendez-vous");
+        datePicker.setValue(date);
+        String value = time.toString();
+        if (!heureBox.getItems().contains(value)) {
+            heureBox.getItems().add(value);
+        }
+        heureBox.setValue(value);
+        if (doctor != null) {
+            medecinBox.setValue(doctor);
+        }
+        statutBox.setValue("Planifié");
+    }
+
     public boolean isSaved() { return saved; }
 
     @FXML
@@ -121,15 +145,22 @@ public class RdvDialogController {
         }
 
         try {
-            if ("Planifié".equals(statut)
-                    && dao.medecinOccupe(m.getMatricule(), dateHeure, editMode ? rdvId : 0)) {
-                messageLabel.setText("Ce médecin a déjà un rendez-vous à cette heure.");
-                return;
+            if ("Planifié".equals(statut)) {
+                scheduleService.validateAppointment(
+                        m.getMatricule(), dateHeure, editMode ? rdvId : 0);
             }
-            if (editMode) dao.update(rdvId, dateHeure, statut);
-            else dao.insert(m.getMatricule(), p.getTelephone(), dateHeure, statut);
+            if (editMode) {
+                dao.update(rdvId, dateHeure, statut);
+                notificationService.appointmentModified(rdvId);
+            } else {
+                int appointmentId = dao.insert(
+                        m.getMatricule(), p.getTelephone(), dateHeure, statut);
+                notificationService.appointmentCreated(appointmentId);
+            }
             saved = true;
             close();
+        } catch (IllegalArgumentException e) {
+            messageLabel.setText(e.getMessage());
         } catch (SQLException e) {
             messageLabel.setText("Erreur de base de données.");
             e.printStackTrace();

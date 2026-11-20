@@ -11,4 +11,5 @@ module com.cabinet.cabinet {
     exports com.cabinet.cabinet.dao;
     exports com.cabinet.cabinet.model;
     exports com.cabinet.cabinet.service;
+    exports com.cabinet.cabinet.migration;
 }

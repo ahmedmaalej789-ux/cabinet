@@ -195,6 +195,48 @@
 .stat-icon-text-blue { -fx-text-fill: -c-brand; -fx-font-size: 19px; }
 .stat-title { -fx-text-fill: -c-ink-mute; -fx-font-size: 11px; -fx-font-weight: 800; }
 
+.calendar-scroll { -fx-background-color: transparent; }
+.calendar-day {
+    -fx-background-color: -c-surface;
+    -fx-border-color: -c-line;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+.calendar-day-title { -fx-text-fill: -c-ink; -fx-font-size: 14px; -fx-font-weight: 800; }
+.calendar-empty { -fx-text-fill: -c-ink-mute; -fx-font-size: 11px; }
+.calendar-availability { -fx-text-fill: -c-ink-soft; -fx-font-size: 10px; }
+.calendar-slot {
+    -fx-background-color: -c-surface-2;
+    -fx-border-color: transparent transparent -c-line transparent;
+}
+.calendar-time { -fx-text-fill: -c-ink-mute; -fx-font-weight: 700; }
+.calendar-add-slot {
+    -fx-background-color: transparent;
+    -fx-text-fill: -c-brand;
+    -fx-font-weight: 900;
+    -fx-cursor: hand;
+}
+.calendar-appointment {
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-cursor: hand;
+}
+.calendar-appointment-planifie {
+    -fx-background-color: -c-info-soft;
+    -fx-border-color: -c-info;
+}
+.calendar-appointment-effectue {
+    -fx-background-color: -c-ok-soft;
+    -fx-border-color: -c-ok;
+}
+.calendar-appointment-annule {
+    -fx-background-color: -c-danger-soft;
+    -fx-border-color: -c-danger;
+}
+.calendar-appointment-time { -fx-font-weight: 800; -fx-text-fill: -c-ink; }
+.calendar-appointment-status { -fx-font-size: 10px; -fx-text-fill: -c-ink-soft; }
+
 .card-title { -fx-font-size: 22px; -fx-font-weight: 800; -fx-text-fill: -c-ink; }
 .card-sub { -fx-text-fill: -c-ink-mute; -fx-font-size: 13px; }
 .field-label { -fx-text-fill: -c-ink-soft; -fx-font-size: 12px; -fx-font-weight: 700; }

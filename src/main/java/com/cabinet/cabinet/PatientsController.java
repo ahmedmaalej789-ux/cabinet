@@ -37,12 +37,15 @@ public class PatientsController {
 
         colActions.setCellFactory(col -> new TableCell<>() {
             private final Button edit = new Button("Modifier");
+            private final Button history = new Button("Historique");
             private final Button del = new Button("Supprimer");
-            private final HBox box = new HBox(8, edit, del);
+            private final HBox box = new HBox(8, edit, history, del);
             {
                 edit.getStyleClass().add("small-button");
+                history.getStyleClass().add("small-button");
                 del.getStyleClass().add("small-danger-button");
                 edit.setOnAction(e -> openDialog(getTableView().getItems().get(getIndex())));
+                history.setOnAction(e -> openHistory(getTableView().getItems().get(getIndex())));
                 del.setOnAction(e -> delete(getTableView().getItems().get(getIndex())));
             }
             @Override
@@ -87,6 +90,29 @@ public class PatientsController {
             if (ctrl.isSaved()) loadData();
         } catch (IOException e) {
             e.printStackTrace();
+        }
+    }
+
+    private void openHistory(Patient patient) {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    HelloApplication.class.getResource("patient-history-dialog.fxml"));
+            Scene scene = new Scene(loader.load());
+            PatientHistoryDialogController controller = loader.getController();
+            controller.setPatient(patient);
+
+            Stage dialog = new Stage();
+            dialog.initOwner(table.getScene().getWindow());
+            dialog.initModality(Modality.APPLICATION_MODAL);
+            dialog.setTitle("Historique — " + patient.getNom() + " " + patient.getPrenom());
+            dialog.setScene(scene);
+            dialog.showAndWait();
+        } catch (IOException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR,
+                    "Impossible d'ouvrir l'historique : " + e.getMessage(),
+                    ButtonType.OK);
+            alert.setHeaderText(null);
+            alert.showAndWait();
         }
     }
 

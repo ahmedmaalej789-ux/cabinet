@@ -22,6 +22,23 @@ public class RendezVousDAO {
                 rs.getString("p_nom") + " " + rs.getString("p_prenom"));
     }
 
+    public RendezVous findById(int id) throws SQLException {
+        String sql = "SELECT r.id, r.matricule_medecin, r.telephone_patient, r.date_heure, r.statut, "
+                + "m.nom AS m_nom, m.prenom AS m_prenom, m.specialite, "
+                + "p.nom AS p_nom, p.prenom AS p_prenom "
+                + "FROM rendez_vous r "
+                + "JOIN medecin m ON m.matricule = r.matricule_medecin "
+                + "JOIN patient p ON p.telephone = r.telephone_patient "
+                + "WHERE r.id = ?";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? map(rs) : null;
+            }
+        }
+    }
+
     // statut = null -> all statuses; keyword searches doctor and patient name/phone
     public List<RendezVous> find(String statut, String keyword) throws SQLException {
         StringBuilder sql = new StringBuilder(
@@ -75,6 +92,50 @@ public class RendezVousDAO {
                 while (rs.next()) {
                     list.add(map(rs));
                 }
+            }
+        }
+        return list;
+    }
+
+    public List<RendezVous> findByPatient(
+            String telephone,
+            LocalDate from,
+            LocalDate to,
+            String matriculeMedecin,
+            String statut) throws SQLException {
+        StringBuilder sql = new StringBuilder(
+                "SELECT r.id, r.matricule_medecin, r.telephone_patient, r.date_heure, r.statut, "
+                        + "m.nom AS m_nom, m.prenom AS m_prenom, m.specialite, "
+                        + "p.nom AS p_nom, p.prenom AS p_prenom "
+                        + "FROM rendez_vous r "
+                        + "JOIN medecin m ON m.matricule = r.matricule_medecin "
+                        + "JOIN patient p ON p.telephone = r.telephone_patient "
+                        + "WHERE r.telephone_patient = ?");
+        if (from != null) sql.append(" AND r.date_heure >= ?");
+        if (to != null) sql.append(" AND r.date_heure < ?");
+        if (matriculeMedecin != null && !matriculeMedecin.isBlank()) {
+            sql.append(" AND r.matricule_medecin = ?");
+        }
+        if (statut != null && !statut.isBlank()) {
+            sql.append(" AND r.statut = ?");
+        }
+        sql.append(" ORDER BY r.date_heure DESC");
+
+        List<RendezVous> list = new ArrayList<>();
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql.toString())) {
+            int i = 1;
+            ps.setString(i++, telephone);
+            if (from != null) ps.setTimestamp(i++, Timestamp.valueOf(from.atStartOfDay()));
+            if (to != null) ps.setTimestamp(i++, Timestamp.valueOf(to.plusDays(1).atStartOfDay()));
+            if (matriculeMedecin != null && !matriculeMedecin.isBlank()) {
+                ps.setString(i++, matriculeMedecin);
+            }
+            if (statut != null && !statut.isBlank()) {
+                ps.setString(i++, statut);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) list.add(map(rs));
             }
         }
         return list;
@@ -138,17 +199,41 @@ public class RendezVousDAO {
         }
     }
 
-    public void insert(String matricule, String telephone, LocalDateTime dateHeure, String statut)
+    public boolean hasOverlappingAppointment(
+            String matricule, LocalDateTime start, LocalDateTime end, int excludeId)
+            throws SQLException {
+        String sql = "SELECT COUNT(*) FROM rendez_vous "
+                    + "WHERE matricule_medecin = ? "
+                    + "AND statut = 'Planifié' "
+                    + "AND date_heure < ? "
+                    + "AND DATE_ADD(date_heure, INTERVAL 30 MINUTE) > ? "
+                    + "AND id <> ?";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, matricule);
+            ps.setTimestamp(2, Timestamp.valueOf(end));
+            ps.setTimestamp(3, Timestamp.valueOf(start));
+            ps.setInt(4, excludeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) > 0;
+            }
+        }
+    }
+    public int insert(String matricule, String telephone, LocalDateTime dateHeure, String statut)
             throws SQLException {
         String sql = "INSERT INTO rendez_vous (matricule_medecin, telephone_patient, date_heure, statut) "
                 + "VALUES (?, ?, ?, ?)";
         try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+             PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, matricule);
             ps.setString(2, telephone);
             ps.setTimestamp(3, Timestamp.valueOf(dateHeure));
             ps.setString(4, statut);
             ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                return keys.next() ? keys.getInt(1) : 0;
+            }
         }
     }
 
@@ -160,6 +245,20 @@ public class RendezVousDAO {
             ps.setTimestamp(1, Timestamp.valueOf(dateHeure));
             ps.setString(2, statut);
             ps.setInt(3, id);
+            ps.executeUpdate();
+        }
+    }
+
+    public void cancel(int id) throws SQLException {
+        updateStatus(id, "Annulé");
+    }
+
+    public void updateStatus(int id, String statut) throws SQLException {
+        String sql = "UPDATE rendez_vous SET statut = ? WHERE id = ?";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, statut);
+            ps.setInt(2, id);
             ps.executeUpdate();
         }
     }

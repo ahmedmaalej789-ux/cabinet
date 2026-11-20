@@ -40,12 +40,15 @@ public class MedecinsController {
         // Modifier / Supprimer buttons on each row
         colActions.setCellFactory(col -> new TableCell<>() {
             private final Button edit = new Button("Modifier");
+            private final Button schedule = new Button("Horaires");
             private final Button del = new Button("Supprimer");
-            private final HBox box = new HBox(8, edit, del);
+            private final HBox box = new HBox(8, edit, schedule, del);
             {
                 edit.getStyleClass().add("small-button");
+                schedule.getStyleClass().add("small-button");
                 del.getStyleClass().add("small-danger-button");
                 edit.setOnAction(e -> openDialog(getTableView().getItems().get(getIndex())));
+                schedule.setOnAction(e -> openSchedule(getTableView().getItems().get(getIndex())));
                 del.setOnAction(e -> delete(getTableView().getItems().get(getIndex())));
             }
             @Override
@@ -90,6 +93,26 @@ public class MedecinsController {
             if (ctrl.isSaved()) loadData();
         } catch (IOException e) {
             e.printStackTrace();
+        }
+    }
+
+    private void openSchedule(Medecin doctor) {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    HelloApplication.class.getResource("doctor-schedule-dialog.fxml"));
+            Scene scene = new Scene(loader.load());
+            DoctorScheduleDialogController controller = loader.getController();
+            controller.setDoctor(doctor);
+
+            Stage dialog = new Stage();
+            dialog.initOwner(table.getScene().getWindow());
+            dialog.initModality(Modality.APPLICATION_MODAL);
+            dialog.setTitle("Horaires du Dr. " + doctor.getNom());
+            dialog.setResizable(false);
+            dialog.setScene(scene);
+            dialog.showAndWait();
+        } catch (IOException e) {
+            showError("Erreur", "Impossible d'ouvrir les horaires : " + e.getMessage());
         }
     }
 

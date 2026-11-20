@@ -60,7 +60,9 @@ public class PatientDAO {
     }
 
     public void insert(Patient p) throws SQLException {
-        String sql = "INSERT INTO patient (telephone, nom, prenom, date_naissance) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO patient "
+                + "(telephone, nom, prenom, date_naissance, created_at) "
+                + "VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, p.getTelephone());

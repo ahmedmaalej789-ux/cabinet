@@ -5,6 +5,7 @@ import com.cabinet.cabinet.dao.RendezVousDAO;
 import com.cabinet.cabinet.model.Patient;
 import com.cabinet.cabinet.model.RendezVous;
 import com.cabinet.cabinet.service.ExportService;
+import com.cabinet.cabinet.service.NotificationService;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -39,6 +40,7 @@ public class RendezVousController {
 
     private final RendezVousDAO dao = new RendezVousDAO();
     private final ExportService exportService = new ExportService();
+    private final NotificationService notificationService = new NotificationService();
     private final ObservableList<RendezVous> data = FXCollections.observableArrayList();
 
     @FXML
@@ -145,6 +147,7 @@ public class RendezVousController {
         if (a.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) return;
         try {
             dao.delete(r.getId());
+            notificationService.appointmentCancelled(r.getId());
             loadData();
         } catch (SQLException e) {
             e.printStackTrace();

@@ -18,14 +18,16 @@ import java.io.IOException;
 
 public class MainController {
     @FXML private StackPane contentArea;
-    @FXML private Button btnRdv, btnPatients, btnMedecins, btnUtilisateurs, themeToggle;
+    @FXML private Button btnRdv, btnCalendar, btnDashboard, btnNotifications,
+            btnPatients, btnMedecins, btnUtilisateurs, themeToggle;
     @FXML private Label pageTitle, pageSubtitle, userNameLabel, userRoleLabel, userAvatarLabel;
 
     private Button[] railButtons;
 
     @FXML
     private void initialize() {
-        railButtons = new Button[]{btnRdv, btnPatients, btnMedecins, btnUtilisateurs};
+        railButtons = new Button[]{btnRdv, btnCalendar, btnDashboard, btnNotifications,
+                btnPatients, btnMedecins, btnUtilisateurs};
 
         ThemeManager theme = ThemeManager.getInstance();
         updateThemeIcon();
@@ -55,6 +57,21 @@ public class MainController {
 
     @FXML private void showRdv() {
         loadPage("rdv-view.fxml", btnRdv, "Rendez-vous", "Planning et suivi des consultations");
+    }
+
+    @FXML private void showCalendar() {
+        loadPage("calendar-view.fxml", btnCalendar, "Calendrier",
+                "Agenda journalier et hebdomadaire");
+    }
+
+    @FXML private void showDashboard() {
+        loadPage("dashboard-view.fxml", btnDashboard, "Tableau de bord",
+                "Statistiques et activité du cabinet");
+    }
+
+    @FXML private void showNotifications() {
+        loadPage("notifications-view.fxml", btnNotifications, "Notifications",
+                "Messages internes et rappels");
     }
 
     @FXML private void showPatients() {

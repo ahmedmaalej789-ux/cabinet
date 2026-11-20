@@ -18,6 +18,18 @@
                     maxWidth="Infinity" onAction="#showRdv">
                 <graphic><Label text="📅" styleClass="rail-icon"/></graphic>
             </Button>
+            <Button fx:id="btnCalendar" text="Calendrier" contentDisplay="TOP" styleClass="rail-button"
+                    maxWidth="Infinity" onAction="#showCalendar">
+                <graphic><Label text="🗓" styleClass="rail-icon"/></graphic>
+            </Button>
+            <Button fx:id="btnDashboard" text="Dashboard" contentDisplay="TOP" styleClass="rail-button"
+                    maxWidth="Infinity" onAction="#showDashboard">
+                <graphic><Label text="▦" styleClass="rail-icon"/></graphic>
+            </Button>
+            <Button fx:id="btnNotifications" text="Notifications" contentDisplay="TOP" styleClass="rail-button"
+                    maxWidth="Infinity" onAction="#showNotifications">
+                <graphic><Label text="●" styleClass="rail-icon"/></graphic>
+            </Button>
             <Button fx:id="btnPatients" text="Patients" contentDisplay="TOP" styleClass="rail-button"
                     maxWidth="Infinity" onAction="#showPatients">
                 <graphic><Label text="👥" styleClass="rail-icon"/></graphic>
