@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.cabinet.cabinet.DashboardController" spacing="16">
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <DatePicker fx:id="fromPicker" promptText="Du"/>
+        <DatePicker fx:id="toPicker" promptText="Au"/>
+        <Button text="Actualiser" styleClass="secondary-button" onAction="#onRefresh"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="messageLabel" styleClass="error-label"/>
+    </HBox>
+    <HBox spacing="12">
+        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS"><Label text="PATIENTS" styleClass="stat-title"/><Label fx:id="patientsValue" styleClass="page-title"/></VBox>
+        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS"><Label text="MEDECINS" styleClass="stat-title"/><Label fx:id="doctorsValue" styleClass="page-title"/></VBox>
+        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS"><Label text="RENDEZ-VOUS" styleClass="stat-title"/><Label fx:id="appointmentsValue" styleClass="page-title"/></VBox>
+        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS"><Label text="AUJOURD'HUI" styleClass="stat-title"/><Label fx:id="todayValue" styleClass="page-title"/></VBox>
+    </HBox>
+    <HBox spacing="12">
+        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS"><Label text="A VENIR" styleClass="stat-title"/><Label fx:id="upcomingValue" styleClass="page-title"/></VBox>
+        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS"><Label text="EFFECTUES" styleClass="stat-title"/><Label fx:id="completedValue" styleClass="page-title"/></VBox>
+        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS"><Label text="ANNULES" styleClass="stat-title"/><Label fx:id="cancelledValue" styleClass="page-title"/></VBox>
+    </HBox>
+    <HBox spacing="12" VBox.vgrow="ALWAYS">
+        <VBox styleClass="table-card" HBox.hgrow="ALWAYS" spacing="8">
+            <Label text="Par statut" styleClass="card-sub"/>
+            <ListView fx:id="statusList" VBox.vgrow="ALWAYS"/>
+        </VBox>
+        <VBox styleClass="table-card" HBox.hgrow="ALWAYS" spacing="8">
+            <Label text="Par médecin" styleClass="card-sub"/>
+            <ListView fx:id="doctorList" VBox.vgrow="ALWAYS"/>
+        </VBox>
+        <VBox styleClass="table-card" HBox.hgrow="ALWAYS" spacing="8">
+            <Label text="Par spécialité" styleClass="card-sub"/>
+            <ListView fx:id="specialtyList" VBox.vgrow="ALWAYS"/>
+        </VBox>
+        <VBox styleClass="table-card" HBox.hgrow="ALWAYS" spacing="8">
+            <Label text="Inscriptions patients" styleClass="card-sub"/>
+            <ListView fx:id="trendList" VBox.vgrow="ALWAYS"/>
+        </VBox>
+    </HBox>
+</VBox>

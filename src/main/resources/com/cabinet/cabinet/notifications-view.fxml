@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.cabinet.cabinet.NotificationsController" spacing="12">
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label fx:id="unreadLabel" styleClass="card-sub"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Tout marquer comme lu" styleClass="secondary-button"
+                onAction="#onMarkAllRead"/>
+        <Button text="Actualiser" styleClass="secondary-button" onAction="#onRefresh"/>
+    </HBox>
+    <Label fx:id="messageLabel" styleClass="error-label"/>
+    <VBox styleClass="panel" VBox.vgrow="ALWAYS">
+        <TableView fx:id="table" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colDate" text="DATE"/>
+                <TableColumn fx:id="colTitle" text="TITRE"/>
+                <TableColumn fx:id="colMessage" text="MESSAGE"/>
+                <TableColumn fx:id="colStatus" text="STATUT"/>
+                <TableColumn fx:id="colActions" text="ACTIONS" sortable="false"/>
+            </columns>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
+        </TableView>
+    </VBox>
+</VBox>

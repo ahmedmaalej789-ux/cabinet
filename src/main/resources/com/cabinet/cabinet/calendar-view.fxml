@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.cabinet.cabinet.CalendarAgendaController" spacing="14">
+
+    <HBox styleClass="toolbar" spacing="10" alignment="CENTER_LEFT">
+        <Button text="‹" styleClass="icon-button" onAction="#onPrevious"/>
+        <Button text="Aujourd'hui" styleClass="secondary-button" onAction="#onToday"/>
+        <Button text="›" styleClass="icon-button" onAction="#onNext"/>
+        <Label fx:id="periodLabel" styleClass="page-subtitle"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <ToggleButton fx:id="dailyToggle" text="Jour" styleClass="secondary-button"
+                      onAction="#onDaily"/>
+        <ToggleButton fx:id="weeklyToggle" text="Semaine" styleClass="secondary-button"
+                      onAction="#onWeekly"/>
+        <ComboBox fx:id="doctorFilter" prefWidth="240" promptText="Tous les médecins"/>
+    </HBox>
+
+    <VBox styleClass="panel" VBox.vgrow="ALWAYS" spacing="8">
+        <Label fx:id="messageLabel" styleClass="error-label"/>
+        <ScrollPane fx:id="scrollPane" fitToWidth="true" fitToHeight="true"
+                    VBox.vgrow="ALWAYS" styleClass="calendar-scroll">
+            <GridPane fx:id="calendarGrid" hgap="8" vgap="8"/>
+        </ScrollPane>
+    </VBox>
+</VBox>
