@@ -222,10 +222,16 @@ public class RendezVousDAO {
     }
     public int insert(String matricule, String telephone, LocalDateTime dateHeure, String statut)
             throws SQLException {
+        try (Connection c = DBConnection.getConnection()) {
+            return insert(c, matricule, telephone, dateHeure, statut);
+        }
+    }
+
+    public int insert(Connection c, String matricule, String telephone,
+                      LocalDateTime dateHeure, String statut) throws SQLException {
         String sql = "INSERT INTO rendez_vous (matricule_medecin, telephone_patient, date_heure, statut) "
                 + "VALUES (?, ?, ?, ?)";
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, matricule);
             ps.setString(2, telephone);
             ps.setTimestamp(3, Timestamp.valueOf(dateHeure));

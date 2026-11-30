@@ -2,11 +2,18 @@ package com.cabinet.cabinet;
 
 import com.cabinet.cabinet.model.Medecin;
 import com.cabinet.cabinet.model.RendezVous;
+import com.cabinet.cabinet.model.DoctorSchedulePeriod;
+import com.cabinet.cabinet.model.DoctorUnavailability;
 import com.cabinet.cabinet.service.CalendarAgendaService;
 import com.cabinet.cabinet.service.DoctorScheduleService;
 import com.cabinet.cabinet.service.NotificationService;
-import com.cabinet.cabinet.service.UserSession;
-import javafx.application.Platform;
+import com.cabinet.cabinet.util.UiMotion;
+import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.ParallelTransition;
+import javafx.animation.Timeline;
+import javafx.animation.TranslateTransition;
 import javafx.collections.FXCollections;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
@@ -19,23 +26,32 @@ import javafx.scene.layout.*;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
+import javafx.util.Duration;
 
 import java.io.IOException;
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class CalendarAgendaController {
-    @FXML private Label periodLabel, messageLabel;
+    @FXML private Label periodLabel, messageLabel, pulseDateLabel, pulseSummaryLabel,
+            pulseAppointmentCount, pulseDoctorCount, pulseNextLabel,
+            pulsePatientLabel, pulseDoctorLabel, pulseSpecialtyLabel,
+            pulseTimeLabel, pulseStatusLabel;
     @FXML private ToggleButton dailyToggle, weeklyToggle;
     @FXML private ComboBox<Medecin> doctorFilter;
-    @FXML private ScrollPane scrollPane;
     @FXML private GridPane calendarGrid;
+    @FXML private ScrollPane scrollPane;
+    @FXML private Button pulseOpenButton;
+    @FXML private VBox pulsePanel;
 
     private static final DateTimeFormatter DATE_FMT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -48,12 +64,35 @@ public class CalendarAgendaController {
     private LocalDate selectedDate = LocalDate.now();
     private boolean weeklyView = true;
     private final ToggleGroup viewGroup = new ToggleGroup();
+    private int navigationDirection;
+    private boolean navigationTransitioning;
+    private long refreshGeneration;
+    private Timeline nowClock;
+    private RendezVous selectedAppointment;
+    private List<Medecin> doctors = List.of();
+    private HBox nowMarker;
+    private int pulseLaneCount;
+
+    private record DailySnapshot(
+            List<RendezVous> appointments,
+            List<Medecin> doctors,
+            Map<String, List<DoctorSchedulePeriod>> periods,
+            Map<String, List<DoctorUnavailability>> unavailability) {}
 
     @FXML
     private void initialize() {
         dailyToggle.setToggleGroup(viewGroup);
         weeklyToggle.setToggleGroup(viewGroup);
         weeklyToggle.setSelected(true);
+        nowClock = new Timeline(new KeyFrame(Duration.seconds(30), event -> updateNowMarker()));
+        nowClock.setCycleCount(Timeline.INDEFINITE);
+        calendarGrid.sceneProperty().addListener((obs, oldScene, scene) -> {
+            if (scene == null) nowClock.stop();
+            else {
+                nowClock.play();
+                updateNowMarker();
+            }
+        });
 
         doctorFilter.setItems(FXCollections.observableArrayList());
         doctorFilter.setConverter(new StringConverter<>() {
@@ -76,7 +115,8 @@ public class CalendarAgendaController {
             }
         };
         doctorsTask.setOnSucceeded(event -> {
-            doctorFilter.setItems(FXCollections.observableArrayList(doctorsTask.getValue()));
+            doctors = List.copyOf(doctorsTask.getValue());
+            doctorFilter.setItems(FXCollections.observableArrayList(doctors));
             refresh();
         });
         doctorsTask.setOnFailed(event ->
@@ -100,33 +140,98 @@ public class CalendarAgendaController {
 
     @FXML
     private void onPrevious() {
-        selectedDate = calendarService.previous(selectedDate, weeklyView);
-        refresh();
+        navigateTo(calendarService.previous(selectedDate, weeklyView));
     }
 
     @FXML
     private void onNext() {
-        selectedDate = calendarService.next(selectedDate, weeklyView);
-        refresh();
+        navigateTo(calendarService.next(selectedDate, weeklyView));
     }
 
     @FXML
     private void onToday() {
-        selectedDate = LocalDate.now();
-        refresh();
+        navigateTo(LocalDate.now());
+    }
+
+    private void navigateTo(LocalDate date) {
+        if (navigationTransitioning) return;
+        int direction = date.isAfter(selectedDate) ? 1 : date.isBefore(selectedDate) ? -1 : 0;
+        selectedDate = date;
+        if (direction == 0 || calendarGrid.getChildren().isEmpty()) {
+            refresh();
+            return;
+        }
+        navigationDirection = direction;
+        navigationTransitioning = true;
+
+        FadeTransition fadeOut = new FadeTransition(Duration.millis(120), calendarGrid);
+        fadeOut.setToValue(0.35);
+        fadeOut.setInterpolator(Interpolator.EASE_OUT);
+        TranslateTransition slideOut = new TranslateTransition(Duration.millis(140), calendarGrid);
+        slideOut.setToX(-direction * 24);
+        slideOut.setInterpolator(Interpolator.EASE_OUT);
+        ParallelTransition transition = new ParallelTransition(fadeOut, slideOut);
+        transition.setOnFinished(event -> refresh());
+        transition.play();
     }
 
     private void refresh() {
         if (calendarGrid == null) return;
-        LocalDate start = weeklyView ? calendarService.startOfWeek(selectedDate) : selectedDate;
-        LocalDate end = weeklyView ? start.plusDays(6) : selectedDate;
+        long generation = ++refreshGeneration;
+        LocalDate requestedDate = selectedDate;
+        boolean requestedWeeklyView = weeklyView;
+        LocalDate start = requestedWeeklyView
+                ? calendarService.startOfWeek(requestedDate) : requestedDate;
+        LocalDate end = requestedWeeklyView ? start.plusDays(6) : requestedDate;
         String matricule = doctorFilter.getValue() == null
                 ? null : doctorFilter.getValue().getMatricule();
 
-        periodLabel.setText(weeklyView
+        periodLabel.setText(requestedWeeklyView
                 ? "Semaine du " + DATE_FMT.format(start) + " au " + DATE_FMT.format(end)
-                : DATE_FMT.format(selectedDate));
+                : DATE_FMT.format(requestedDate));
         messageLabel.setText("");
+
+        if (!requestedWeeklyView) {
+            List<Medecin> dayDoctors = doctorFilter.getValue() == null
+                    ? doctors
+                    : List.of(doctorFilter.getValue());
+            Task<DailySnapshot> pulseTask = new Task<>() {
+                @Override
+                protected DailySnapshot call() throws Exception {
+                    List<RendezVous> appointments =
+                            calendarService.getAppointments(start, end, matricule);
+                    Map<String, List<DoctorSchedulePeriod>> periods = new HashMap<>();
+                    Map<String, List<DoctorUnavailability>> unavailability = new HashMap<>();
+                    for (Medecin doctor : dayDoctors) {
+                        periods.put(doctor.getMatricule(), scheduleService
+                                .getPeriods(doctor.getMatricule()).stream()
+                                .filter(period -> period.dayOfWeek()
+                                        == requestedDate.getDayOfWeek().getValue())
+                                .toList());
+                        unavailability.put(doctor.getMatricule(),
+                                scheduleService.getUnavailability(
+                                        doctor.getMatricule(), requestedDate));
+                    }
+                    return new DailySnapshot(
+                            appointments, dayDoctors, periods, unavailability);
+                }
+            };
+            pulseTask.setOnSucceeded(event -> {
+                if (generation != refreshGeneration) return;
+                renderPulseDay(requestedDate, pulseTask.getValue());
+                animateCalendarIn();
+            });
+            pulseTask.setOnFailed(event -> {
+                if (generation != refreshGeneration) return;
+                messageLabel.setText("Impossible de charger le planning de la journée.");
+                calendarGrid.setOpacity(1);
+                calendarGrid.setTranslateX(0);
+                navigationDirection = 0;
+                navigationTransitioning = false;
+            });
+            new Thread(pulseTask, "calendar-load-clinic-pulse").start();
+            return;
+        }
 
         Task<List<RendezVous>> appointmentsTask = new Task<>() {
             @Override
@@ -135,15 +240,49 @@ public class CalendarAgendaController {
             }
         };
         appointmentsTask.setOnSucceeded(event -> {
-            if (weeklyView) renderWeek(start, appointmentsTask.getValue());
-            else renderDay(selectedDate, appointmentsTask.getValue());
+            if (generation != refreshGeneration) return;
+            renderWeek(start, appointmentsTask.getValue());
+            animateCalendarIn();
         });
-        appointmentsTask.setOnFailed(event ->
-                messageLabel.setText("Impossible de charger le calendrier."));
+        appointmentsTask.setOnFailed(event -> {
+            if (generation != refreshGeneration) return;
+            messageLabel.setText("Impossible de charger le calendrier.");
+            calendarGrid.setOpacity(1);
+            calendarGrid.setTranslateX(0);
+            navigationDirection = 0;
+            navigationTransitioning = false;
+        });
         new Thread(appointmentsTask, "calendar-load-appointments").start();
     }
 
+    private void animateCalendarIn() {
+        updateNowMarker();
+        if (navigationDirection == 0) return;
+        int direction = navigationDirection;
+        calendarGrid.setOpacity(0);
+        calendarGrid.setTranslateX(direction * 24);
+        FadeTransition fadeIn = new FadeTransition(Duration.millis(180), calendarGrid);
+        fadeIn.setToValue(1);
+        fadeIn.setInterpolator(Interpolator.EASE_OUT);
+        TranslateTransition slideIn =
+                new TranslateTransition(Duration.millis(210), calendarGrid);
+        slideIn.setToX(0);
+        slideIn.setInterpolator(Interpolator.EASE_OUT);
+        ParallelTransition transition = new ParallelTransition(fadeIn, slideIn);
+        transition.setOnFinished(event -> {
+            navigationDirection = 0;
+            navigationTransitioning = false;
+        });
+        transition.play();
+    }
+
     private void renderWeek(LocalDate start, List<RendezVous> appointments) {
+        nowMarker = null;
+        pulseLaneCount = 0;
+        scrollPane.setFitToWidth(true);
+        updatePulseSummary(selectedDate, appointments, List.of());
+        pulseDateLabel.setText("Semaine du " + DATE_FMT.format(start)
+                + " au " + DATE_FMT.format(start.plusDays(6)));
         calendarGrid.getChildren().clear();
         calendarGrid.getColumnConstraints().clear();
         calendarGrid.getRowConstraints().clear();
@@ -188,63 +327,310 @@ public class CalendarAgendaController {
                     refresh();
                 }
             });
+            UiMotion.reveal(dayCard);
             calendarGrid.add(dayCard, dayIndex, 0);
         }
+        selectNextAppointment(appointments);
     }
 
-    private void renderDay(LocalDate date, List<RendezVous> appointments) {
+    private void renderPulseDay(LocalDate date, DailySnapshot snapshot) {
+        List<RendezVous> appointments = snapshot.appointments();
+        List<Medecin> dayDoctors = snapshot.doctors();
+        nowMarker = createNowMarker();
+        pulseLaneCount = dayDoctors.size();
+        scrollPane.setFitToWidth(false);
         calendarGrid.getChildren().clear();
         calendarGrid.getColumnConstraints().clear();
         calendarGrid.getRowConstraints().clear();
         calendarGrid.setPadding(new Insets(4));
+        int laneCount = Math.max(1, dayDoctors.size());
+        calendarGrid.setPrefWidth(Math.max(800, 82 + laneCount * 190));
 
-        VBox agenda = new VBox(4);
-        agenda.setPadding(new Insets(10));
-        agenda.getStyleClass().add("calendar-day");
+        ColumnConstraints timeColumn = new ColumnConstraints(72);
+        timeColumn.setMinWidth(72);
+        timeColumn.setPrefWidth(72);
+        calendarGrid.getColumnConstraints().add(timeColumn);
+        for (int i = 0; i < dayDoctors.size(); i++) {
+            ColumnConstraints lane = new ColumnConstraints(190);
+            lane.setMinWidth(170);
+            lane.setPrefWidth(190);
+            lane.setHgrow(Priority.ALWAYS);
+            calendarGrid.getColumnConstraints().add(lane);
+        }
 
-        Label title = new Label(date.getDayOfWeek()
+        Label timeHeader = new Label("HEURE");
+        timeHeader.getStyleClass().add("pulse-time-header");
+        calendarGrid.add(timeHeader, 0, 0);
+        for (int lane = 0; lane < dayDoctors.size(); lane++) {
+            Medecin doctor = dayDoctors.get(lane);
+            VBox header = new VBox(3);
+            header.getStyleClass().add("pulse-doctor-header");
+            Label name = new Label("Dr. " + doctor.getPrenom() + " " + doctor.getNom());
+            name.getStyleClass().add("pulse-doctor-name");
+            Label specialty = new Label(doctor.getSpecialite());
+            specialty.getStyleClass().add("pulse-doctor-specialty");
+            Label count = new Label(appointments.stream()
+                    .filter(appointment -> appointment.getMatriculeMedecin()
+                            .equals(doctor.getMatricule()))
+                    .count() + " rendez-vous");
+            count.getStyleClass().add("pulse-doctor-count");
+            header.getChildren().addAll(name, specialty, count);
+            calendarGrid.add(header, lane + 1, 0);
+        }
+        RowConstraints headerRow = new RowConstraints(62);
+        headerRow.setMinHeight(62);
+        headerRow.setPrefHeight(62);
+        calendarGrid.getRowConstraints().add(headerRow);
+
+        for (int slotIndex = 0; slotIndex < 48; slotIndex++) {
+            LocalTime slotStart = LocalTime.MIDNIGHT.plusMinutes(slotIndex * 30L);
+            LocalTime slotEnd = slotStart.plusMinutes(30);
+            int row = slotIndex + 1;
+            RowConstraints rowConstraints = new RowConstraints(52);
+            rowConstraints.setMinHeight(52);
+            rowConstraints.setPrefHeight(52);
+            rowConstraints.setMaxHeight(52);
+            calendarGrid.getRowConstraints().add(rowConstraints);
+
+            Label time = new Label(TIME_FMT.format(slotStart));
+            time.getStyleClass().add("pulse-time-label");
+            calendarGrid.add(time, 0, row);
+
+            for (int laneIndex = 0; laneIndex < dayDoctors.size(); laneIndex++) {
+                Medecin doctor = dayDoctors.get(laneIndex);
+                String doctorId = doctor.getMatricule();
+                List<DoctorSchedulePeriod> periods =
+                        snapshot.periods().getOrDefault(doctorId, List.of());
+                List<DoctorUnavailability> unavailable =
+                        snapshot.unavailability().getOrDefault(doctorId, List.of());
+                StackPane slot = new StackPane();
+                slot.getStyleClass().add("pulse-slot");
+
+                List<DoctorSchedulePeriod> workPeriods = periods.stream()
+                        .filter(period -> period.periodType()
+                                == DoctorSchedulePeriod.PeriodType.WORK)
+                        .toList();
+                boolean working = workPeriods.isEmpty()
+                        || workPeriods.stream().anyMatch(period -> !slotStart.isBefore(period.startTime())
+                                && !slotEnd.isAfter(period.endTime()));
+                boolean breakTime = periods.stream()
+                        .filter(period -> period.periodType()
+                                == DoctorSchedulePeriod.PeriodType.BREAK)
+                        .anyMatch(period -> period.overlaps(slotStart, slotEnd));
+                DoctorUnavailability conflict = unavailable.stream()
+                        .filter(item -> item.overlaps(slotStart, slotEnd))
+                        .findFirst().orElse(null);
+                DoctorSchedulePeriod activeBreak = periods.stream()
+                        .filter(period -> period.periodType()
+                                == DoctorSchedulePeriod.PeriodType.BREAK)
+                        .filter(period -> period.overlaps(slotStart, slotEnd))
+                        .findFirst().orElse(null);
+                boolean appointmentPresent = appointments.stream()
+                        .filter(appointment -> "Planifié".equals(appointment.getStatut()))
+                        .anyMatch(appointment -> appointment.getMatriculeMedecin().equals(doctorId)
+                                && appointment.getDateHeure().toLocalTime()
+                                .isBefore(slotEnd)
+                                && appointment.getDateHeure().toLocalTime()
+                                .plusMinutes(30).isAfter(slotStart));
+
+                if (!working) {
+                    slot.getStyleClass().add("pulse-slot-off");
+                    if (slotIndex == 0) addSlotCaption(slot, "Hors horaires", "pulse-slot-caption");
+                } else if (breakTime || conflict != null) {
+                    slot.getStyleClass().add("pulse-slot-break");
+                    String caption = conflict != null
+                            ? conflict.reason() == null ? conflict.kind().name() : conflict.reason()
+                            : "Pause";
+                    LocalTime unavailableStart = conflict == null
+                            ? activeBreak == null ? null : activeBreak.startTime()
+                            : conflict.startTime();
+                    if (unavailableStart != null
+                            && !unavailableStart.isBefore(slotStart)
+                            && unavailableStart.isBefore(slotEnd)) {
+                        addSlotCaption(slot, caption, "pulse-slot-caption");
+                    }
+                } else if (!appointmentPresent) {
+                    Button add = new Button("+");
+                    add.getStyleClass().add("pulse-slot-add");
+                    add.setOnAction(event -> openCreateSlot(date, slotStart, doctor));
+                    slot.getChildren().add(add);
+                }
+
+                for (RendezVous appointment : appointments) {
+                    LocalTime appointmentTime = appointment.getDateHeure().toLocalTime();
+                    if (appointment.getMatriculeMedecin().equals(doctorId)
+                            && !appointmentTime.isBefore(slotStart)
+                            && appointmentTime.isBefore(slotEnd)) {
+                        slot.getChildren().add(createPulseAppointmentCard(appointment));
+                    }
+                }
+                calendarGrid.add(slot, laneIndex + 1, row);
+            }
+        }
+
+        if (dayDoctors.isEmpty()) {
+            Label empty = new Label("Aucun médecin disponible");
+            empty.getStyleClass().add("calendar-empty");
+            calendarGrid.add(empty, 1, 1);
+        }
+        calendarGrid.add(nowMarker, 0, 1);
+        GridPane.setColumnSpan(nowMarker, dayDoctors.size() + 1);
+        GridPane.setHalignment(nowMarker, javafx.geometry.HPos.LEFT);
+        updatePulseSummary(date, appointments, dayDoctors);
+        selectNextAppointment(appointments);
+        updateNowMarker();
+    }
+
+    private void updateNowMarker() {
+        if (nowClock == null || nowMarker == null || weeklyView || pulseLaneCount < 1) return;
+        LocalDateTime now = LocalDateTime.now();
+        if (!selectedDate.equals(now.toLocalDate())) {
+            nowMarker.setVisible(false);
+            return;
+        }
+
+        long seconds = now.toLocalTime().toSecondOfDay();
+        int slotIndex = Math.min((int) (seconds / 1800), 47);
+        double progressInSlot = (seconds % 1800) / 1800.0;
+        Label label = (Label) nowMarker.getChildren().getFirst();
+        label.setText("MAINTENANT · " + TIME_FMT.format(now));
+        nowMarker.setVisible(true);
+        GridPane.setRowIndex(nowMarker, slotIndex + 1);
+        nowMarker.setTranslateY(progressInSlot * 52 - 6);
+    }
+
+    private HBox createNowMarker() {
+        HBox marker = new HBox(8);
+        marker.setAlignment(Pos.CENTER_LEFT);
+        marker.setMouseTransparent(true);
+        marker.setMaxWidth(Double.MAX_VALUE);
+        marker.getStyleClass().add("calendar-now-marker");
+        Label label = new Label();
+        label.getStyleClass().add("calendar-now-label");
+        Region line = new Region();
+        line.getStyleClass().add("calendar-now-line");
+        HBox.setHgrow(line, Priority.ALWAYS);
+        marker.getChildren().addAll(label, line);
+        return marker;
+    }
+
+    private void addSlotCaption(StackPane slot, String text, String styleClass) {
+        Label caption = new Label(text);
+        caption.getStyleClass().add(styleClass);
+        slot.getChildren().add(caption);
+    }
+
+    private void updatePulseSummary(
+            LocalDate date, List<RendezVous> appointments, List<Medecin> dayDoctors) {
+        pulseDateLabel.setText(date.equals(LocalDate.now())
+                ? "Aujourd'hui" : date.getDayOfWeek()
                 .getDisplayName(TextStyle.FULL, Locale.FRENCH)
                 + " " + DATE_FMT.format(date));
-        title.getStyleClass().add("calendar-day-title");
-        agenda.getChildren().add(title);
-        addAvailabilityLabel(agenda, date);
+        pulseAppointmentCount.setText(Integer.toString(appointments.size()));
+        long activeDoctors = appointments.stream()
+                .map(RendezVous::getMatriculeMedecin)
+                .distinct()
+                .count();
+        pulseDoctorCount.setText(dayDoctors.isEmpty()
+                ? Long.toString(activeDoctors)
+                : Integer.toString(dayDoctors.size()));
+        pulseSummaryLabel.setText(appointments.isEmpty()
+                ? "Une journée calme. Les créneaux libres sont prêts à être planifiés."
+                : appointments.size() + " rendez-vous · "
+                + (dayDoctors.isEmpty() ? activeDoctors : dayDoctors.size())
+                + " médecin(s) dans le planning.");
 
-        for (LocalTime time = LocalTime.of(8, 0);
-             time.isBefore(LocalTime.of(19, 0));
-             time = time.plusMinutes(30)) {
-            HBox slot = new HBox(10);
-            slot.setAlignment(Pos.CENTER_LEFT);
-            slot.setPadding(new Insets(5, 8, 5, 8));
-            slot.setMinHeight(44);
-            slot.getStyleClass().add("calendar-slot");
+        LocalDateTime now = LocalDateTime.now();
+        appointments.stream()
+                .filter(appointment -> "Planifié".equals(appointment.getStatut()))
+                .filter(appointment -> appointment.getDateHeure().isAfter(now))
+                .min(Comparator.comparing(RendezVous::getDateHeure))
+                .ifPresentOrElse(next -> pulseNextLabel.setText(
+                                TIME_FMT.format(next.getDateHeure()) + " · "
+                                        + next.getPatientNom() + "\n"
+                                        + next.getMedecinNom() + " — "
+                                        + next.getSpecialite()),
+                        () -> pulseNextLabel.setText("Aucun rendez-vous à venir"));
+    }
 
-            Label timeLabel = new Label(TIME_FMT.format(time));
-            timeLabel.setPrefWidth(55);
-            timeLabel.getStyleClass().add("calendar-time");
-            slot.getChildren().add(timeLabel);
+    private void selectNextAppointment(List<RendezVous> appointments) {
+        LocalDateTime now = LocalDateTime.now();
+        appointments.stream()
+                .filter(appointment -> "Planifié".equals(appointment.getStatut()))
+                .filter(appointment -> appointment.getDateHeure().isAfter(now))
+                .min(Comparator.comparing(RendezVous::getDateHeure))
+                .or(() -> appointments.stream()
+                        .min(Comparator.comparing(RendezVous::getDateHeure)))
+                .ifPresentOrElse(this::selectAppointment, () -> selectAppointment(null));
+    }
 
-            boolean occupied = false;
-            LocalDateTime slotStart = date.atTime(time);
-            for (RendezVous appointment : appointments) {
-                if (appointment.getDateHeure().equals(slotStart)) {
-                    occupied = true;
-                    slot.getChildren().add(createAppointmentCard(appointment));
-                }
-            }
-            if (!occupied) {
-                LocalTime slotTime = time;
-                Button create = new Button("+");
-                create.getStyleClass().add("calendar-add-slot");
-                create.setOnAction(event -> openCreateSlot(date, slotTime));
-                slot.getChildren().add(create);
-            }
-            agenda.getChildren().add(slot);
+    private void selectAppointment(RendezVous appointment) {
+        selectedAppointment = appointment;
+        if (appointment == null) {
+            pulsePatientLabel.setText("Sélectionnez un rendez-vous");
+            pulseDoctorLabel.setText("");
+            pulseSpecialtyLabel.setText("");
+            pulseTimeLabel.setText("");
+            pulseStatusLabel.setText("");
+            pulseStatusLabel.getStyleClass().setAll("badge");
+            pulseOpenButton.setDisable(true);
+            return;
         }
-        calendarGrid.add(agenda, 0, 0);
-        ColumnConstraints column = new ColumnConstraints();
-        column.setPercentWidth(100);
-        column.setHgrow(Priority.ALWAYS);
-        calendarGrid.getColumnConstraints().add(column);
+
+        pulsePatientLabel.setText(appointment.getPatientNom());
+        pulseDoctorLabel.setText("Dr. " + appointment.getMedecinNom());
+        pulseSpecialtyLabel.setText(appointment.getSpecialite());
+        pulseTimeLabel.setText(DATE_FMT.format(appointment.getDateHeure())
+                + " · " + TIME_FMT.format(appointment.getDateHeure())
+                + " · 30 min");
+        pulseStatusLabel.setText(appointment.getStatut());
+        String badge = switch (appointment.getStatut()) {
+            case "Effectué" -> "badge-effectue";
+            case "Annulé" -> "badge-annule";
+            default -> "badge-planifie";
+        };
+        pulseStatusLabel.getStyleClass().setAll("badge", badge);
+        pulseOpenButton.setDisable(false);
+    }
+
+    @FXML
+    private void onOpenSelected() {
+        if (selectedAppointment != null) openAppointmentDialog(selectedAppointment, null, null);
+    }
+
+    private VBox createPulseAppointmentCard(RendezVous appointment) {
+        VBox card = new VBox(3);
+        card.setPadding(new Insets(6, 8, 6, 9));
+        card.getStyleClass().add("pulse-appointment");
+        String statusStyle = switch (appointment.getStatut()) {
+            case "Effectué" -> "pulse-appointment-done";
+            case "Annulé" -> "pulse-appointment-cancelled";
+            default -> "pulse-appointment-planned";
+        };
+        card.getStyleClass().add(statusStyle);
+
+        Label patient = new Label(appointment.getPatientNom());
+        patient.getStyleClass().add("pulse-appointment-patient");
+        patient.setWrapText(true);
+        Label time = new Label(TIME_FMT.format(appointment.getDateHeure())
+                + "  ·  30 min  ·  " + appointment.getStatut());
+        time.getStyleClass().add("pulse-appointment-meta");
+        card.getChildren().addAll(patient, time);
+        UiMotion.reveal(card);
+        UiMotion.installHoverEffects(card);
+        card.setOnMouseClicked(event -> {
+            selectAppointment(appointment);
+            if (event.getClickCount() > 1) openDetails(appointment);
+        });
+        ContextMenu menu = new ContextMenu();
+        MenuItem details = new MenuItem("Ouvrir les détails");
+        details.setOnAction(event -> openDetails(appointment));
+        MenuItem cancel = new MenuItem("Annuler le rendez-vous");
+        cancel.setOnAction(event -> cancelAppointment(appointment));
+        menu.getItems().addAll(details, cancel);
+        card.setOnContextMenuRequested(event ->
+                menu.show(card, event.getScreenX(), event.getScreenY()));
+        return card;
     }
 
     private void addAvailabilityLabel(VBox dayCard, LocalDate date) {
@@ -307,7 +693,11 @@ public class CalendarAgendaController {
         status.getStyleClass().add("calendar-appointment-status");
 
         card.getChildren().addAll(time, patient, doctor, status);
-        card.setOnMouseClicked(event -> openDetails(appointment));
+        UiMotion.installHoverEffects(card);
+        card.setOnMouseClicked(event -> {
+            selectAppointment(appointment);
+            if (event.getClickCount() > 1) openDetails(appointment);
+        });
         ContextMenu menu = new ContextMenu();
         MenuItem cancel = new MenuItem("Annuler le rendez-vous");
         cancel.setOnAction(event -> cancelAppointment(appointment));
@@ -318,7 +708,11 @@ public class CalendarAgendaController {
     }
 
     private void openCreateSlot(LocalDate date, LocalTime time) {
-        openAppointmentDialog(null, date, time);
+        openAppointmentDialog(null, date, time, doctorFilter.getValue());
+    }
+
+    private void openCreateSlot(LocalDate date, LocalTime time, Medecin doctor) {
+        openAppointmentDialog(null, date, time, doctor);
     }
 
     private void openDetails(RendezVous appointment) {
@@ -327,13 +721,18 @@ public class CalendarAgendaController {
 
     private void openAppointmentDialog(
             RendezVous appointment, LocalDate date, LocalTime time) {
+        openAppointmentDialog(appointment, date, time, doctorFilter.getValue());
+    }
+
+    private void openAppointmentDialog(
+            RendezVous appointment, LocalDate date, LocalTime time, Medecin doctor) {
         try {
             FXMLLoader loader = new FXMLLoader(
                     HelloApplication.class.getResource("rdv-dialog.fxml"));
             Scene scene = new Scene(loader.load());
             RdvDialogController controller = loader.getController();
             if (appointment != null) controller.setRdv(appointment);
-            else controller.setCreationSlot(date, time, doctorFilter.getValue());
+            else controller.setCreationSlot(date, time, doctor);
 
             Stage dialog = new Stage();
             dialog.initOwner(calendarGrid.getScene().getWindow());

@@ -5,7 +5,7 @@
 
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.cabinet.cabinet.RdvDialogController"
-      stylesheets="@style.css" styleClass="dialog-root" spacing="12" prefWidth="440">
+      stylesheets="@style.css" styleClass="dialog-root" spacing="12" prefWidth="480">
     <padding><Insets top="28" right="28" bottom="28" left="28"/></padding>
 
     <VBox spacing="4">
@@ -20,9 +20,41 @@
         <ComboBox fx:id="medecinBox" promptText="Choisir un médecin" maxWidth="Infinity"/>
     </VBox>
 
-    <VBox spacing="6">
-        <Label text="Patient" styleClass="field-label"/>
-        <ComboBox fx:id="patientBox" promptText="Choisir un patient" maxWidth="Infinity"/>
+    <VBox spacing="8">
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <Label text="Patient" styleClass="field-label"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <CheckBox fx:id="newPatientCheckBox" text="Nouveau patient"/>
+        </HBox>
+        <VBox fx:id="existingPatientSection" spacing="6">
+            <ComboBox fx:id="patientBox" promptText="Choisir un patient" maxWidth="Infinity"/>
+        </VBox>
+        <VBox fx:id="newPatientFields" spacing="8" styleClass="patient-inline-form"
+              visible="false" managed="false">
+            <Label text="Ses coordonnées seront enregistrées avec le rendez-vous."
+                   styleClass="card-sub" wrapText="true"/>
+            <HBox spacing="10">
+                <VBox spacing="5" HBox.hgrow="ALWAYS">
+                    <Label text="Téléphone" styleClass="field-label"/>
+                    <TextField fx:id="newPatientTelephone" promptText="Numéro de téléphone"/>
+                </VBox>
+                <VBox spacing="5" HBox.hgrow="ALWAYS">
+                    <Label text="Nom" styleClass="field-label"/>
+                    <TextField fx:id="newPatientNom" promptText="Nom"/>
+                </VBox>
+            </HBox>
+            <HBox spacing="10">
+                <VBox spacing="5" HBox.hgrow="ALWAYS">
+                    <Label text="Prénom" styleClass="field-label"/>
+                    <TextField fx:id="newPatientPrenom" promptText="Prénom"/>
+                </VBox>
+                <VBox spacing="5" HBox.hgrow="ALWAYS">
+                    <Label text="Date de naissance" styleClass="field-label"/>
+                    <DatePicker fx:id="newPatientDateNaissance" promptText="jj/mm/aaaa"
+                                maxWidth="Infinity"/>
+                </VBox>
+            </HBox>
+        </VBox>
     </VBox>
 
     <HBox spacing="12">

@@ -20,9 +20,49 @@
 
     <VBox styleClass="panel" VBox.vgrow="ALWAYS" spacing="8">
         <Label fx:id="messageLabel" styleClass="error-label"/>
-        <ScrollPane fx:id="scrollPane" fitToWidth="true" fitToHeight="true"
-                    VBox.vgrow="ALWAYS" styleClass="calendar-scroll">
-            <GridPane fx:id="calendarGrid" hgap="8" vgap="8"/>
-        </ScrollPane>
+        <HBox spacing="12" VBox.vgrow="ALWAYS">
+            <ScrollPane fx:id="scrollPane" fitToWidth="true" fitToHeight="false"
+                        HBox.hgrow="ALWAYS" styleClass="calendar-scroll">
+                <GridPane fx:id="calendarGrid" hgap="6" vgap="0"/>
+            </ScrollPane>
+            <VBox fx:id="pulsePanel" styleClass="pulse-panel" spacing="12" prefWidth="250"
+                  minWidth="230" maxWidth="270">
+                <VBox spacing="4">
+                    <Label text="CLINIC PULSE" styleClass="profile-eyebrow"/>
+                    <Label fx:id="pulseDateLabel" text="Aujourd'hui" styleClass="pulse-title"/>
+                    <Label fx:id="pulseSummaryLabel" text="Chargement du planning…"
+                           styleClass="card-sub" wrapText="true"/>
+                </VBox>
+                <HBox spacing="8">
+                    <VBox styleClass="pulse-metric" spacing="2" HBox.hgrow="ALWAYS">
+                        <Label text="RDV" styleClass="stat-title"/>
+                        <Label fx:id="pulseAppointmentCount" text="0" styleClass="pulse-metric-value"/>
+                    </VBox>
+                    <VBox styleClass="pulse-metric" spacing="2" HBox.hgrow="ALWAYS">
+                        <Label text="MÉDECINS" styleClass="stat-title"/>
+                        <Label fx:id="pulseDoctorCount" text="0" styleClass="pulse-metric-value"/>
+                    </VBox>
+                </HBox>
+                <Separator/>
+                <VBox spacing="5">
+                    <Label text="PROCHAIN PASSAGE" styleClass="profile-eyebrow"/>
+                    <Label fx:id="pulseNextLabel" text="Aucun rendez-vous à venir"
+                           styleClass="pulse-next-value" wrapText="true"/>
+                </VBox>
+                <Separator/>
+                <VBox spacing="5" VBox.vgrow="ALWAYS">
+                    <Label text="RENDEZ-VOUS SÉLECTIONNÉ" styleClass="profile-eyebrow"/>
+                    <Label fx:id="pulsePatientLabel" text="Sélectionnez un rendez-vous"
+                           styleClass="pulse-patient" wrapText="true"/>
+                    <Label fx:id="pulseDoctorLabel" text="" styleClass="card-sub" wrapText="true"/>
+                    <Label fx:id="pulseSpecialtyLabel" text="" styleClass="card-sub" wrapText="true"/>
+                    <Label fx:id="pulseTimeLabel" text="" styleClass="pulse-time"/>
+                    <Label fx:id="pulseStatusLabel" text="" styleClass="badge"/>
+                </VBox>
+                <Button fx:id="pulseOpenButton" text="Ouvrir le rendez-vous"
+                        styleClass="primary-button" maxWidth="Infinity"
+                        onAction="#onOpenSelected" disable="true"/>
+            </VBox>
+        </HBox>
     </VBox>
 </VBox>

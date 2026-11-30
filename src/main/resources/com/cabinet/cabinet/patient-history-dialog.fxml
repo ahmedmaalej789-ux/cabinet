@@ -5,13 +5,41 @@
 
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.cabinet.cabinet.PatientHistoryDialogController"
-      stylesheets="@style.css" styleClass="dialog-root" spacing="12" prefWidth="860" prefHeight="620">
+      stylesheets="@style.css" styleClass="dialog-root" spacing="12" prefWidth="980" prefHeight="720">
     <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
 
-    <VBox spacing="3">
-        <Label text="Historique des rendez-vous" styleClass="card-title"/>
-        <Label fx:id="patientLabel" styleClass="card-sub"/>
-    </VBox>
+    <HBox styleClass="patient-profile-header" spacing="16" alignment="CENTER_LEFT">
+        <StackPane styleClass="patient-profile-avatar">
+            <Label fx:id="patientInitialLabel" text="?" styleClass="patient-profile-initial"/>
+        </StackPane>
+        <VBox spacing="5">
+            <Label text="ESPACE PATIENT" styleClass="profile-eyebrow"/>
+            <Label fx:id="patientLabel" styleClass="patient-profile-name"/>
+            <Label fx:id="patientMetaLabel" styleClass="card-sub"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <VBox styleClass="next-appointment-card" spacing="5" minWidth="250"
+              maxWidth="300">
+            <Label text="PROCHAIN RENDEZ-VOUS" styleClass="profile-eyebrow"/>
+            <Label fx:id="nextAppointmentLabel" text="Aucun rendez-vous à venir"
+                   styleClass="next-appointment-value" wrapText="true"/>
+        </VBox>
+    </HBox>
+
+    <HBox spacing="10">
+        <VBox styleClass="stat-card profile-stat" spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="RENDEZ-VOUS AU TOTAL" styleClass="stat-title"/>
+            <Label fx:id="totalCountLabel" text="0" styleClass="profile-stat-value"/>
+        </VBox>
+        <VBox styleClass="stat-card profile-stat" spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="À VENIR" styleClass="stat-title"/>
+            <Label fx:id="upcomingCountLabel" text="0" styleClass="profile-stat-value"/>
+        </VBox>
+        <VBox styleClass="stat-card profile-stat" spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="PASSÉS" styleClass="stat-title"/>
+            <Label fx:id="pastCountLabel" text="0" styleClass="profile-stat-value"/>
+        </VBox>
+    </HBox>
 
     <HBox spacing="10" alignment="CENTER_LEFT">
         <DatePicker fx:id="fromPicker" promptText="Du" prefWidth="150"/>
@@ -21,7 +49,12 @@
         <Button text="Reinitialiser" styleClass="secondary-button" onAction="#onReset"/>
     </HBox>
 
-    <VBox styleClass="panel" VBox.vgrow="ALWAYS">
+    <VBox spacing="4" VBox.vgrow="ALWAYS">
+        <HBox spacing="8" alignment="CENTER_LEFT">
+            <Label text="Chronologie des rendez-vous" styleClass="section-title"/>
+            <Label text="Les plus récents en premier" styleClass="card-sub"/>
+        </HBox>
+        <VBox styleClass="panel" VBox.vgrow="ALWAYS">
         <TableView fx:id="table" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="colDate" text="DATE"/>
@@ -35,6 +68,7 @@
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
             </columnResizePolicy>
         </TableView>
+        </VBox>
     </VBox>
 
     <Label fx:id="messageLabel" styleClass="error-label" wrapText="true"/>

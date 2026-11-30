@@ -22,10 +22,6 @@
                     maxWidth="Infinity" onAction="#showCalendar">
                 <graphic><Label text="🗓" styleClass="rail-icon"/></graphic>
             </Button>
-            <Button fx:id="btnDashboard" text="Dashboard" contentDisplay="TOP" styleClass="rail-button"
-                    maxWidth="Infinity" onAction="#showDashboard">
-                <graphic><Label text="▦" styleClass="rail-icon"/></graphic>
-            </Button>
             <Button fx:id="btnNotifications" text="Notifications" contentDisplay="TOP" styleClass="rail-button"
                     maxWidth="Infinity" onAction="#showNotifications">
                 <graphic><Label text="●" styleClass="rail-icon"/></graphic>

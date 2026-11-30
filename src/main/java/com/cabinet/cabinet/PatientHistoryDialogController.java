@@ -18,10 +18,15 @@ import javafx.util.StringConverter;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.time.Period;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 public class PatientHistoryDialogController {
-    @FXML private Label patientLabel, messageLabel;
+    @FXML private Label patientLabel, patientMetaLabel, patientInitialLabel,
+            messageLabel, totalCountLabel, upcomingCountLabel, pastCountLabel,
+            nextAppointmentLabel;
     @FXML private DatePicker fromPicker, toPicker;
     @FXML private ComboBox<Medecin> doctorFilter;
     @FXML private ComboBox<String> statusFilter;
@@ -119,8 +124,14 @@ public class PatientHistoryDialogController {
 
     public void setPatient(Patient patient) {
         this.patient = patient;
-        patientLabel.setText(patient.getNom() + " " + patient.getPrenom()
-                + " — " + patient.getTelephone());
+        String fullName = patient.getPrenom() + " " + patient.getNom();
+        patientLabel.setText(fullName);
+        patientInitialLabel.setText(patient.getPrenom().isBlank()
+                ? "?" : patient.getPrenom().substring(0, 1).toUpperCase());
+        int age = Period.between(patient.getDateNaissance(), java.time.LocalDate.now()).getYears();
+        patientMetaLabel.setText("Patient · " + patient.getTelephone()
+                + " · " + DATE_FMT.format(patient.getDateNaissance())
+                + " · " + age + " ans");
         refresh();
     }
 
@@ -130,17 +141,45 @@ public class PatientHistoryDialogController {
             String status = statusFilter.getValue();
             if ("Tous les statuts".equals(status)) status = null;
             Medecin doctor = doctorFilter.getValue();
-            data.setAll(service.getHistory(
-                    patient.getTelephone(),
-                    fromPicker.getValue(),
-                    toPicker.getValue(),
-                    doctor == null ? null : doctor.getMatricule(),
-                    status));
+            boolean unfiltered = fromPicker.getValue() == null
+                    && toPicker.getValue() == null && doctor == null && status == null;
+            List<RendezVous> fullHistory = service.getHistory(
+                    patient.getTelephone(), null, null, null, null);
+            List<RendezVous> filteredHistory = unfiltered ? fullHistory : service.getHistory(
+                    patient.getTelephone(), fromPicker.getValue(), toPicker.getValue(),
+                    doctor == null ? null : doctor.getMatricule(), status);
+            updateProfileSummary(fullHistory);
+            data.setAll(filteredHistory);
             messageLabel.setText("");
         } catch (IllegalArgumentException | SecurityException e) {
             messageLabel.setText(e.getMessage());
         } catch (SQLException e) {
             messageLabel.setText("Erreur de base de données : " + e.getMessage());
+        }
+    }
+
+    private void updateProfileSummary(List<RendezVous> appointments) {
+        LocalDateTime now = LocalDateTime.now();
+        List<RendezVous> upcoming = appointments.stream()
+                .filter(appointment -> "Planifié".equals(appointment.getStatut()))
+                .filter(appointment -> appointment.getDateHeure().isAfter(now))
+                .sorted(java.util.Comparator.comparing(RendezVous::getDateHeure))
+                .toList();
+        long past = appointments.stream()
+                .filter(appointment -> appointment.getDateHeure().isBefore(now))
+                .count();
+
+        totalCountLabel.setText(Integer.toString(appointments.size()));
+        upcomingCountLabel.setText(Integer.toString(upcoming.size()));
+        pastCountLabel.setText(Long.toString(past));
+        if (upcoming.isEmpty()) {
+            nextAppointmentLabel.setText("Aucun rendez-vous à venir");
+        } else {
+            RendezVous next = upcoming.getFirst();
+            nextAppointmentLabel.setText(
+                    DATE_FMT.format(next.getDateHeure()) + " à "
+                            + TIME_FMT.format(next.getDateHeure()) + "\n"
+                            + next.getMedecinNom() + " · " + next.getSpecialite());
         }
     }
 

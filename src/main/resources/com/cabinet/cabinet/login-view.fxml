@@ -7,24 +7,25 @@
            fx:controller="com.cabinet.cabinet.LoginController"
            stylesheets="@style.css" styleClass="login-backdrop">
 
-    <HBox styleClass="login-card" prefWidth="860" maxWidth="860" prefHeight="470" maxHeight="470">
+    <HBox styleClass="login-card" prefWidth="860" maxWidth="860" prefHeight="520" maxHeight="520">
 
-        <VBox styleClass="login-aside" prefWidth="350" minWidth="350" spacing="16" alignment="CENTER_LEFT">
+        <VBox fx:id="loginAside" styleClass="login-aside" prefWidth="350" minWidth="350" spacing="13" alignment="CENTER_LEFT">
             <HBox spacing="10" alignment="CENTER_LEFT">
                 <Label text="✚" styleClass="aside-logo"/>
                 <Label text="Cabinet Médical" styleClass="aside-logo"/>
             </HBox>
-            <Region prefHeight="18"/>
-            <Label text="Votre cabinet, sous contrôle." styleClass="aside-title" wrapText="true"/>
+            <Region prefHeight="8"/>
+            <Label text="La santé,\nplus simple." styleClass="aside-title" wrapText="true"/>
             <Label text="Patients, médecins et rendez-vous dans un seul espace de travail."
                    styleClass="aside-text" wrapText="true"/>
-            <Region prefHeight="10"/>
+            <StackPane fx:id="medicalOrbit" styleClass="medical-orbit" prefHeight="128"
+                       minHeight="128" maxHeight="128"/>
             <Label text="✓  Agenda et rendez-vous" styleClass="aside-point"/>
             <Label text="✓  Dossiers patients" styleClass="aside-point"/>
-            <Label text="✓  Accès par rôle" styleClass="aside-point"/>
+            <Label text="✓  Un suivi clair, à chaque étape" styleClass="aside-point"/>
         </VBox>
 
-        <VBox styleClass="login-form" HBox.hgrow="ALWAYS" spacing="14" alignment="CENTER_LEFT">
+        <VBox fx:id="loginForm" styleClass="login-form" HBox.hgrow="ALWAYS" spacing="14" alignment="CENTER_LEFT">
             <VBox spacing="4">
                 <Label text="Connexion" styleClass="card-title"/>
                 <Label text="Identifiez-vous pour continuer" styleClass="card-sub"/>
@@ -44,7 +45,8 @@
 
             <Label fx:id="errorLabel" styleClass="error-label" visible="false"/>
 
-            <Button text="Se connecter  →" styleClass="primary-button" maxWidth="Infinity" onAction="#onLogin"/>
+            <Button fx:id="loginButton" text="Se connecter  →" styleClass="primary-button"
+                    maxWidth="Infinity" onAction="#onLogin"/>
         </VBox>
     </HBox>
 </StackPane>

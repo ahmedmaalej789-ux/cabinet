@@ -75,6 +75,9 @@ public class PatientsController {
     private void openDialog(Patient p) {
         try {
             FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("patient-dialog.fxml"));
+            if (loader.getLocation() == null) {
+                throw new IOException("Resource patient-dialog.fxml introuvable.");
+            }
             Scene scene = new Scene(loader.load());
             PatientDialogController ctrl = loader.getController();
             if (p != null) ctrl.setPatient(p);
@@ -90,6 +93,11 @@ public class PatientsController {
             if (ctrl.isSaved()) loadData();
         } catch (IOException e) {
             e.printStackTrace();
+            Alert alert = new Alert(Alert.AlertType.ERROR,
+                    "Impossible d'ouvrir le formulaire patient : " + e.getMessage(),
+                    ButtonType.OK);
+            alert.setHeaderText(null);
+            alert.showAndWait();
         }
     }
 

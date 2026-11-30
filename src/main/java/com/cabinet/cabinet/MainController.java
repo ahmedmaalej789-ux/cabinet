@@ -3,7 +3,8 @@ package com.cabinet.cabinet;
 import com.cabinet.cabinet.model.Utilisateur;
 import com.cabinet.cabinet.service.ThemeManager;
 import com.cabinet.cabinet.service.UserSession;
-import javafx.animation.FadeTransition;
+import com.cabinet.cabinet.util.UiMotion;
+import javafx.animation.RotateTransition;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -18,7 +19,7 @@ import java.io.IOException;
 
 public class MainController {
     @FXML private StackPane contentArea;
-    @FXML private Button btnRdv, btnCalendar, btnDashboard, btnNotifications,
+    @FXML private Button btnRdv, btnCalendar, btnNotifications,
             btnPatients, btnMedecins, btnUtilisateurs, themeToggle;
     @FXML private Label pageTitle, pageSubtitle, userNameLabel, userRoleLabel, userAvatarLabel;
 
@@ -26,8 +27,12 @@ public class MainController {
 
     @FXML
     private void initialize() {
-        railButtons = new Button[]{btnRdv, btnCalendar, btnDashboard, btnNotifications,
+        railButtons = new Button[]{btnRdv, btnCalendar, btnNotifications,
                 btnPatients, btnMedecins, btnUtilisateurs};
+        for (Button button : railButtons) {
+            UiMotion.installHoverEffects(button);
+        }
+        UiMotion.installHoverEffects(themeToggle);
 
         ThemeManager theme = ThemeManager.getInstance();
         updateThemeIcon();
@@ -64,11 +69,6 @@ public class MainController {
                 "Agenda journalier et hebdomadaire");
     }
 
-    @FXML private void showDashboard() {
-        loadPage("dashboard-view.fxml", btnDashboard, "Tableau de bord",
-                "Statistiques et activité du cabinet");
-    }
-
     @FXML private void showNotifications() {
         loadPage("notifications-view.fxml", btnNotifications, "Notifications",
                 "Messages internes et rappels");
@@ -99,10 +99,8 @@ public class MainController {
             }
             active.getStyleClass().add("rail-active");
 
-            FadeTransition fade = new FadeTransition(Duration.millis(180), page);
-            fade.setFromValue(0);
-            fade.setToValue(1);
-            fade.play();
+            UiMotion.selectNavigationButton(active);
+            UiMotion.revealPage(page);
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -110,6 +108,10 @@ public class MainController {
 
     private void updateThemeIcon() {
         themeToggle.setText(ThemeManager.getInstance().isDark() ? "☀" : "☾");
+        RotateTransition rotate = new RotateTransition(Duration.millis(220), themeToggle);
+        rotate.setByAngle(180);
+        rotate.setInterpolator(javafx.animation.Interpolator.EASE_BOTH);
+        rotate.play();
     }
 
     @FXML

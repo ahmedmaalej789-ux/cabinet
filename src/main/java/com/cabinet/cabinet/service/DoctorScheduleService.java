@@ -82,8 +82,11 @@ public class DoctorScheduleService {
 
         List<DoctorSchedulePeriod> periods =
                 scheduleDao.findPeriods(matricule, dayOfWeek);
-        boolean insideWorkingPeriod = periods.stream()
+        List<DoctorSchedulePeriod> workingPeriods = periods.stream()
                 .filter(p -> p.periodType() == DoctorSchedulePeriod.PeriodType.WORK)
+                .toList();
+        boolean insideWorkingPeriod = workingPeriods.isEmpty()
+                || workingPeriods.stream()
                 .anyMatch(p -> !appointmentStart.isBefore(p.startTime())
                         && !appointmentEnd.isAfter(p.endTime()));
         if (!insideWorkingPeriod) {
@@ -93,7 +96,8 @@ public class DoctorScheduleService {
 
         for (DoctorSchedulePeriod period : periods) {
             if (period.periodType() == DoctorSchedulePeriod.PeriodType.BREAK
-                    && period.overlaps(appointmentStart, appointmentEnd)) {
+                    && overlapsOnDay(appointmentStart, APPOINTMENT_DURATION,
+                    period.startTime(), period.endTime())) {
                 throw new IllegalArgumentException(
                         "Le rendez-vous chevauche une pause du médecin.");
             }
@@ -101,7 +105,8 @@ public class DoctorScheduleService {
 
         for (DoctorUnavailability unavailable :
                 scheduleDao.findUnavailability(matricule, start.toLocalDate())) {
-            if (unavailable.overlaps(appointmentStart, appointmentEnd)) {
+            if (overlapsOnDay(appointmentStart, APPOINTMENT_DURATION,
+                    unavailable.startTime(), unavailable.endTime())) {
                 throw new IllegalArgumentException(
                         "Le médecin est indisponible : "
                                 + (unavailable.reason() == null
@@ -113,6 +118,18 @@ public class DoctorScheduleService {
             throw new IllegalArgumentException(
                     "Le médecin a déjà un rendez-vous qui chevauche cet horaire.");
         }
+    }
+
+    private boolean overlapsOnDay(
+            LocalTime appointmentStart,
+            Duration appointmentDuration,
+            LocalTime unavailableStart,
+            LocalTime unavailableEnd) {
+        long startMinute = appointmentStart.toSecondOfDay() / 60L;
+        long endMinute = startMinute + appointmentDuration.toMinutes();
+        long blockedStart = unavailableStart.toSecondOfDay() / 60L;
+        long blockedEnd = unavailableEnd.toSecondOfDay() / 60L;
+        return startMinute < blockedEnd && endMinute > blockedStart;
     }
 
     private void validatePeriod(DoctorSchedulePeriod period) {

@@ -236,11 +236,74 @@
 }
 .calendar-appointment-time { -fx-font-weight: 800; -fx-text-fill: -c-ink; }
 .calendar-appointment-status { -fx-font-size: 10px; -fx-text-fill: -c-ink-soft; }
+.pulse-panel {
+    -fx-background-color: -c-surface;
+    -fx-background-radius: 16;
+    -fx-border-color: -c-line;
+    -fx-border-radius: 16;
+    -fx-padding: 16;
+}
+.pulse-title { -fx-text-fill: -c-ink; -fx-font-size: 19px; -fx-font-weight: 900; }
+.pulse-metric {
+    -fx-background-color: -c-surface-2;
+    -fx-background-radius: 11;
+    -fx-padding: 9;
+}
+.pulse-metric-value { -fx-text-fill: -c-ink; -fx-font-size: 20px; -fx-font-weight: 900; }
+.pulse-next-value { -fx-text-fill: -c-brand-ink; -fx-font-size: 12px; -fx-font-weight: 800; }
+.pulse-patient { -fx-text-fill: -c-ink; -fx-font-size: 16px; -fx-font-weight: 800; }
+.pulse-time { -fx-text-fill: -c-brand-ink; -fx-font-size: 12px; -fx-font-weight: 800; }
+.pulse-time-header { -fx-text-fill: -c-ink-mute; -fx-font-size: 9px; -fx-font-weight: 900; -fx-padding: 0 0 0 8; }
+.pulse-doctor-header {
+    -fx-background-color: -c-surface;
+    -fx-background-radius: 10 10 0 0;
+    -fx-border-color: transparent transparent -c-line transparent;
+    -fx-padding: 9 10;
+}
+.pulse-doctor-name { -fx-text-fill: -c-ink; -fx-font-size: 12px; -fx-font-weight: 800; }
+.pulse-doctor-specialty { -fx-text-fill: -c-ink-soft; -fx-font-size: 10px; }
+.pulse-doctor-count { -fx-text-fill: -c-brand; -fx-font-size: 9px; -fx-font-weight: 800; }
+.pulse-time-label { -fx-text-fill: -c-ink-mute; -fx-font-size: 10px; -fx-font-weight: 700; -fx-padding: 0 8 0 0; }
+.pulse-slot {
+    -fx-background-color: -c-surface-2;
+    -fx-border-color: transparent -c-line -c-line transparent;
+    -fx-border-width: 0.5;
+    -fx-padding: 2;
+}
+.pulse-slot-off { -fx-background-color: derive(-c-surface-2, -3%); }
+.pulse-slot-break { -fx-background-color: -c-input; }
+.pulse-slot-caption { -fx-text-fill: -c-ink-mute; -fx-font-size: 9px; -fx-font-weight: 800; }
+.pulse-slot-add {
+    -fx-background-color: transparent;
+    -fx-text-fill: -c-brand;
+    -fx-font-size: 16px;
+    -fx-font-weight: 800;
+    -fx-cursor: hand;
+}
+.pulse-slot-add:hover { -fx-background-color: -c-brand-soft; -fx-background-radius: 999; }
+.pulse-appointment {
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-border-width: 0 0 0 3;
+    -fx-cursor: hand;
+}
+.pulse-appointment-planned { -fx-background-color: -c-info-soft; -fx-border-color: transparent transparent transparent -c-info; }
+.pulse-appointment-done { -fx-background-color: -c-ok-soft; -fx-border-color: transparent transparent transparent -c-ok; }
+.pulse-appointment-cancelled { -fx-background-color: -c-danger-soft; -fx-border-color: transparent transparent transparent -c-danger; }
+.pulse-appointment-patient { -fx-text-fill: -c-ink; -fx-font-size: 10px; -fx-font-weight: 800; }
+.pulse-appointment-meta { -fx-text-fill: -c-ink-soft; -fx-font-size: 8.5px; }
 
 .card-title { -fx-font-size: 22px; -fx-font-weight: 800; -fx-text-fill: -c-ink; }
 .card-sub { -fx-text-fill: -c-ink-mute; -fx-font-size: 13px; }
 .field-label { -fx-text-fill: -c-ink-soft; -fx-font-size: 12px; -fx-font-weight: 700; }
 .dialog-root { -fx-background-color: -c-surface; }
+.patient-inline-form {
+    -fx-background-color: -c-surface-2;
+    -fx-background-radius: 12;
+    -fx-border-color: -c-line;
+    -fx-border-radius: 12;
+    -fx-padding: 12;
+}
 
 /* ===== INPUTS ===== */
 .text-field, .password-field, .combo-box, .date-picker {
@@ -363,6 +426,33 @@
 .dialog-pane { -fx-background-color: -c-surface; }
 .dialog-pane .label { -fx-text-fill: -c-ink; }
 
+/* ===== PATIENT PROFILE ===== */
+.patient-profile-header {
+    -fx-background-color: -c-surface;
+    -fx-background-radius: 18;
+    -fx-border-color: -c-line;
+    -fx-border-radius: 18;
+    -fx-padding: 16;
+    -fx-effect: dropshadow(gaussian, -c-shadow, 16, 0, 0, 4);
+}
+.patient-profile-avatar {
+    -fx-background-color: linear-gradient(to bottom right, -c-brand, -c-brand-2);
+    -fx-background-radius: 18;
+    -fx-min-width: 62; -fx-min-height: 62; -fx-max-width: 62; -fx-max-height: 62;
+}
+.patient-profile-initial { -fx-text-fill: -c-on-brand; -fx-font-size: 25px; -fx-font-weight: 900; }
+.patient-profile-name { -fx-text-fill: -c-ink; -fx-font-size: 22px; -fx-font-weight: 800; }
+.profile-eyebrow { -fx-text-fill: -c-brand; -fx-font-size: 10px; -fx-font-weight: 900; }
+.next-appointment-card {
+    -fx-background-color: -c-brand-soft;
+    -fx-background-radius: 14;
+    -fx-padding: 11 14;
+}
+.next-appointment-value { -fx-text-fill: -c-brand-ink; -fx-font-size: 12px; -fx-font-weight: 800; }
+.profile-stat { -fx-padding: 10 14; }
+.profile-stat-value { -fx-text-fill: -c-ink; -fx-font-size: 23px; -fx-font-weight: 900; }
+.section-title { -fx-text-fill: -c-ink; -fx-font-size: 14px; -fx-font-weight: 800; }
+
 /* ===== LOGIN ===== */
 .login-backdrop { -fx-background-color: linear-gradient(to bottom right, #06181a 0%, #0a3532 55%, #0e6a5e 100%); }
 
@@ -377,8 +467,21 @@
     -fx-background-radius: 26 0 0 26;
     -fx-padding: 40;
 }
+.medical-orbit { -fx-alignment: CENTER; }
+.orbit-halo { -fx-fill: rgba(255, 255, 255, 0.18); }
+.orbit-ring { -fx-stroke: rgba(255, 255, 255, 0.30); -fx-stroke-width: 1; }
+.orbit-ring-inner { -fx-stroke: rgba(255, 255, 255, 0.18); -fx-stroke-width: 1; }
+.orbit-core { -fx-fill: rgba(255, 255, 255, 0.95); -fx-effect: dropshadow(gaussian, rgba(0, 36, 31, 0.26), 16, 0.28, 0, 5); }
+.orbit-mark { -fx-text-fill: #0b7b6c; -fx-font-size: 22px; -fx-font-weight: 900; }
+.orbit-dot { -fx-fill: #ffffff; }
+.orbit-dot-small { -fx-fill: rgba(255, 255, 255, 0.72); }
+.orbit-pulse-line { -fx-stroke: rgba(255, 255, 255, 0.58); -fx-stroke-width: 1.5; }
 .aside-logo { -fx-text-fill: #ffffff; -fx-font-size: 16px; -fx-font-weight: 800; }
-.aside-title { -fx-text-fill: #ffffff; -fx-font-size: 30px; -fx-font-weight: 900; }
+.aside-title { -fx-text-fill: #ffffff; -fx-font-size: 34px; -fx-font-weight: 900; }
 .aside-text { -fx-text-fill: rgba(255, 255, 255, 0.85); -fx-font-size: 13px; }
 .aside-point { -fx-text-fill: #ffffff; -fx-font-size: 13px; -fx-font-weight: 700; }
 .login-form { -fx-padding: 44; }
+
+.calendar-now-marker { -fx-min-width: 0; -fx-padding: 0 8 0 0; }
+.calendar-now-label { -fx-background-color: -c-danger; -fx-background-radius: 999; -fx-padding: 3 8; -fx-text-fill: #ffffff; -fx-font-size: 9px; -fx-font-weight: 900; }
+.calendar-now-line { -fx-background-color: -c-danger; -fx-min-height: 2; -fx-pref-height: 2; -fx-max-height: 2; }
