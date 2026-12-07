@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.cabinet.cabinet.MedicalRecordsController"
+            fitToWidth="true" styleClass="accueil-scroll">
+    <content>
+        <VBox fx:id="content" spacing="16" styleClass="accueil-root">
+            <padding><Insets top="22" right="24" bottom="22" left="24"/></padding>
+            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="accueil-hero">
+                <VBox spacing="5">
+                    <Label text="Dossier médical" styleClass="accueil-welcome"/>
+                    <Label text="Profil clinique et consultations — informations confidentielles"
+                           styleClass="accueil-subtitle"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="statusLabel" text="Chargement…" styleClass="accueil-status"/>
+                <Button text="↻ Actualiser" styleClass="secondary-button" onAction="#onRefresh"/>
+            </HBox>
+            <VBox spacing="12" styleClass="accueil-panel">
+                <Label text="Patient" styleClass="section-title"/>
+                <ComboBox fx:id="patientBox" promptText="Sélectionner un patient"
+                          maxWidth="Infinity"/>
+                <Label fx:id="patientDetailsLabel" text="Sélectionnez un patient"
+                       styleClass="accueil-subtitle"/>
+            </VBox>
+            <VBox spacing="12" styleClass="accueil-panel">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Label text="Profil clinique" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="saveProfileButton" text="Enregistrer le profil"
+                            styleClass="primary-button" onAction="#onSaveProfile"/>
+                </HBox>
+                <GridPane hgap="12" vgap="10">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="50"/>
+                        <ColumnConstraints percentWidth="50"/>
+                    </columnConstraints>
+                    <Label text="Groupe sanguin" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <ComboBox fx:id="bloodGroupBox" promptText="Non renseigné"
+                              GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <Label text="Allergies connues" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                    <TextArea fx:id="allergiesField" prefRowCount="2" wrapText="true"
+                              GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                    <Label text="Maladies chroniques" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                    <TextArea fx:id="chronicField" prefRowCount="2" wrapText="true"
+                              GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                    <Label text="Antécédents médicaux pertinents"
+                           GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                    <TextArea fx:id="medicalHistoryField" prefRowCount="2" wrapText="true"
+                              GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                    <Label text="Observations cliniques" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                    <TextArea fx:id="observationsField" prefRowCount="2" wrapText="true"
+                              GridPane.rowIndex="5" GridPane.columnIndex="0" GridPane.columnSpan="2"/>
+                </GridPane>
+            </VBox>
+            <VBox spacing="12" styleClass="accueil-panel">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label text="Chronologie des consultations" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Ordonnances du patient" styleClass="secondary-button"
+                            onAction="#onOpenPrescriptions"/>
+                    <ComboBox fx:id="doctorFilter" promptText="Tous les médecins"
+                              prefWidth="190"/>
+                    <DatePicker fx:id="fromDate" promptText="Depuis"/>
+                    <DatePicker fx:id="toDate" promptText="Jusqu'au"/>
+                    <Button text="Filtrer" styleClass="secondary-button" onAction="#onApplyDateFilter"/>
+                    <Button text="Détails / modifier" styleClass="secondary-button"
+                            onAction="#onEditConsultation"/>
+                    <Button fx:id="addConsultationButton" text="+ Consultation"
+                            styleClass="primary-button" onAction="#onAddConsultation"/>
+                </HBox>
+                <TableView fx:id="consultationTable" prefHeight="250">
+                    <columns>
+                        <TableColumn fx:id="dateColumn" text="Date" prefWidth="150"/>
+                        <TableColumn fx:id="doctorColumn" text="Médecin" prefWidth="180"/>
+                        <TableColumn fx:id="specialtyColumn" text="Spécialité" prefWidth="150"/>
+                        <TableColumn fx:id="diagnosisColumn" text="Diagnostic" prefWidth="360"/>
+                    </columns>
+                </TableView>
+                <Label text="Les rendez-vous ne constituent pas automatiquement des consultations."
+                       styleClass="accueil-status"/>
+            </VBox>
+        </VBox>
+    </content>
+</ScrollPane>

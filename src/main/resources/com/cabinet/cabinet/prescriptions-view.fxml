@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.cabinet.cabinet.PrescriptionsController"
+            fitToWidth="true" styleClass="accueil-scroll">
+    <content>
+        <VBox spacing="16" styleClass="accueil-root">
+            <padding><Insets top="22" right="24" bottom="22" left="24"/></padding>
+            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="accueil-hero">
+                <VBox spacing="5">
+                    <Label text="Ordonnances" styleClass="accueil-welcome"/>
+                    <Label text="Documents prescrits à partir d'une consultation réelle"
+                           styleClass="accueil-subtitle"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="statusLabel" text="Chargement…" styleClass="accueil-status"/>
+            </HBox>
+            <VBox spacing="12" styleClass="accueil-panel">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label text="Patient" styleClass="section-title"/>
+                    <ComboBox fx:id="patientBox" promptText="Sélectionner un patient"
+                              prefWidth="360"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="issueButton" text="+ Nouvelle ordonnance"
+                            styleClass="primary-button" onAction="#onIssue"/>
+                    <Button fx:id="amendButton" text="Amender sélection"
+                            styleClass="secondary-button" onAction="#onAmend"/>
+                    <Button fx:id="cancelButton" text="Annuler sélection"
+                            styleClass="secondary-button" onAction="#onCancel"/>
+                    <Button fx:id="exportButton" text="Imprimer PDF"
+                            styleClass="secondary-button" onAction="#onExportPdf"/>
+                </HBox>
+                <TableView fx:id="prescriptionTable" prefHeight="250">
+                    <columns>
+                        <TableColumn fx:id="referenceColumn" text="Référence" prefWidth="160"/>
+                        <TableColumn fx:id="dateColumn" text="Émise le" prefWidth="170"/>
+                        <TableColumn fx:id="doctorColumn" text="Médecin" prefWidth="220"/>
+                        <TableColumn fx:id="statusColumn" text="Statut" prefWidth="140"/>
+                    </columns>
+                </TableView>
+                <Label text="Détail de l'ordonnance sélectionnée" styleClass="section-title"/>
+                <TextArea fx:id="detailsArea" editable="false" wrapText="true"
+                          prefRowCount="8"/>
+            </VBox>
+        </VBox>
+    </content>
+</ScrollPane>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.cabinet.cabinet.DoctorAnalyticsController"
+            fitToWidth="true" styleClass="accueil-scroll">
+    <content>
+        <VBox spacing="16" styleClass="accueil-root">
+            <padding><Insets top="22" right="24" bottom="22" left="24"/></padding>
+            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="accueil-hero">
+                <VBox spacing="5">
+                    <Label text="Performance médicale" styleClass="accueil-welcome"/>
+                    <Label text="Indicateurs agrégés — aucune donnée médicale nominative"
+                           styleClass="accueil-subtitle"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="statusLabel" text="Chargement…" styleClass="accueil-status"/>
+            </HBox>
+            <VBox spacing="10" styleClass="accueil-panel">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <DatePicker fx:id="fromDate"/>
+                    <Label text="au"/>
+                    <DatePicker fx:id="toDate"/>
+                    <ComboBox fx:id="doctorBox" promptText="Tous les médecins" prefWidth="240"/>
+                    <ComboBox fx:id="specialtyBox" promptText="Toutes les spécialités" prefWidth="220"/>
+                    <Button text="Appliquer" styleClass="primary-button" onAction="#onApplyFilters"/>
+                </HBox>
+            </VBox>
+            <HBox spacing="12">
+                <VBox styleClass="accueil-stat-card" HBox.hgrow="ALWAYS">
+                    <Label text="RENDEZ-VOUS" styleClass="accueil-stat-title"/>
+                    <Label fx:id="totalAppointmentsLabel" text="0" styleClass="accueil-stat-value"/>
+                </VBox>
+                <VBox styleClass="accueil-stat-card" HBox.hgrow="ALWAYS">
+                    <Label text="CONSULTATIONS" styleClass="accueil-stat-title"/>
+                    <Label fx:id="totalConsultationsLabel" text="0" styleClass="accueil-stat-value"/>
+                </VBox>
+                <VBox styleClass="accueil-stat-card" HBox.hgrow="ALWAYS">
+                    <Label text="TAUX EFFECTUÉ" styleClass="accueil-stat-title"/>
+                    <Label fx:id="completionLabel" text="0 %" styleClass="accueil-stat-value"/>
+                </VBox>
+                <VBox styleClass="accueil-stat-card" HBox.hgrow="ALWAYS">
+                    <Label text="MÉDECINS" styleClass="accueil-stat-title"/>
+                    <Label fx:id="doctorCountLabel" text="0" styleClass="accueil-stat-value"/>
+                </VBox>
+            </HBox>
+            <VBox spacing="8" styleClass="accueil-panel">
+                <Label text="Indicateurs par médecin" styleClass="section-title"/>
+                <TableView fx:id="performanceTable" prefHeight="250">
+                    <columns>
+                        <TableColumn fx:id="doctorColumn" text="Médecin" prefWidth="175"/>
+                        <TableColumn fx:id="specialtyColumn" text="Spécialité" prefWidth="140"/>
+                        <TableColumn fx:id="totalColumn" text="Total RDV" prefWidth="80"/>
+                        <TableColumn fx:id="completedColumn" text="Effectués" prefWidth="85"/>
+                        <TableColumn fx:id="cancelledColumn" text="Annulés" prefWidth="75"/>
+                        <TableColumn fx:id="pendingColumn" text="Planifiés" prefWidth="75"/>
+                        <TableColumn fx:id="completionRateColumn" text="Taux réalisé" prefWidth="95"/>
+                        <TableColumn fx:id="cancellationRateColumn" text="Taux annulé" prefWidth="95"/>
+                        <TableColumn fx:id="consultationsColumn" text="Consultations" prefWidth="100"/>
+                        <TableColumn fx:id="utilizationColumn" text="Occupation" prefWidth="110"/>
+                    </columns>
+                </TableView>
+                <Label text="L'occupation est calculée uniquement lorsque les horaires de travail sont configurés."
+                       styleClass="accueil-status"/>
+            </VBox>
+            <TabPane tabClosingPolicy="UNAVAILABLE">
+                <tabs>
+                    <Tab text="Activité médecins">
+                        <content><BarChart fx:id="doctorChart" prefHeight="300">
+                            <xAxis><CategoryAxis label="Médecin"/></xAxis>
+                            <yAxis><NumberAxis label="Rendez-vous"/></yAxis>
+                        </BarChart></content>
+                    </Tab>
+                    <Tab text="Spécialités">
+                        <content><BarChart fx:id="specialtyChart" prefHeight="300">
+                            <xAxis><CategoryAxis label="Spécialité"/></xAxis>
+                            <yAxis><NumberAxis label="Rendez-vous"/></yAxis>
+                        </BarChart></content>
+                    </Tab>
+                    <Tab text="Statuts">
+                        <content><BarChart fx:id="statusChart" prefHeight="300">
+                            <xAxis><CategoryAxis label="Statut"/></xAxis>
+                            <yAxis><NumberAxis label="Rendez-vous"/></yAxis>
+                        </BarChart></content>
+                    </Tab>
+                    <Tab text="Évolution mensuelle">
+                        <content><LineChart fx:id="activityChart" prefHeight="300">
+                            <xAxis><CategoryAxis label="Mois"/></xAxis>
+                            <yAxis><NumberAxis label="Rendez-vous"/></yAxis>
+                        </LineChart></content>
+                    </Tab>
+                    <Tab text="Inscriptions patients">
+                        <content><LineChart fx:id="registrationChart" prefHeight="300">
+                            <xAxis><CategoryAxis label="Mois"/></xAxis>
+                            <yAxis><NumberAxis label="Nouveaux patients"/></yAxis>
+                        </LineChart></content>
+                    </Tab>
+                </tabs>
+            </TabPane>
+        </VBox>
+    </content>
+</ScrollPane>

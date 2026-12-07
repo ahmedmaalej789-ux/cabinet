@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.cabinet.cabinet.PrescriptionDialogController"
+            fitToWidth="true">
+    <content>
+        <VBox spacing="10" prefWidth="700" styleClass="dialog-root">
+            <padding><Insets top="18" right="22" bottom="18" left="22"/></padding>
+            <Label fx:id="titleLabel" text="Ordonnance" styleClass="dialog-title"/>
+            <Label fx:id="patientLabel" styleClass="accueil-subtitle"/>
+            <Label text="Consultation associée"/>
+            <ComboBox fx:id="consultationBox" maxWidth="Infinity"/>
+            <Label text="Médicament" styleClass="field-label"/>
+            <GridPane hgap="8" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="34"/>
+                    <ColumnConstraints percentWidth="33"/>
+                    <ColumnConstraints percentWidth="33"/>
+                </columnConstraints>
+                <TextField fx:id="medicationField" promptText="Médicament"
+                           GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <TextField fx:id="dosageField" promptText="Dosage"
+                           GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <TextField fx:id="frequencyField" promptText="Fréquence"
+                           GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                <TextField fx:id="durationField" promptText="Durée"
+                           GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <TextField fx:id="routeField" promptText="Voie d'administration"
+                           GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <TextField fx:id="itemInstructionsField" promptText="Instructions"
+                           GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+            </GridPane>
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Button text="Ajouter la ligne" styleClass="secondary-button"
+                        onAction="#onAddItem"/>
+                <Button text="Retirer la ligne sélectionnée"
+                        styleClass="secondary-button" onAction="#onRemoveItem"/>
+            </HBox>
+            <ListView fx:id="itemsList" prefHeight="150"/>
+            <Label text="Instructions générales"/>
+            <TextArea fx:id="generalInstructionsField" prefRowCount="2" wrapText="true"/>
+            <HBox alignment="CENTER_RIGHT" spacing="10">
+                <Label fx:id="statusLabel" text=""/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Annuler" styleClass="secondary-button" onAction="#onClose"/>
+                <Button text="Enregistrer" styleClass="primary-button" onAction="#onSave"/>
+            </HBox>
+        </VBox>
+    </content>
+</ScrollPane>

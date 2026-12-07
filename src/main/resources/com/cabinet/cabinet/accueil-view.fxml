@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.cabinet.cabinet.AccueilController"
+            fitToWidth="true" styleClass="accueil-scroll">
+    <content>
+        <VBox spacing="18" styleClass="accueil-root">
+            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="accueil-hero">
+                <VBox spacing="5">
+                    <Label fx:id="welcomeLabel" text="Bonjour" styleClass="accueil-welcome"/>
+                    <Label fx:id="dateLabel" styleClass="accueil-date"/>
+                    <Label text="Voici l'essentiel de votre activité et les prochains rendez-vous."
+                           styleClass="accueil-subtitle"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <VBox alignment="CENTER_RIGHT" spacing="8">
+                    <Button text="↻  Actualiser" styleClass="secondary-button"
+                            onAction="#onRefresh"/>
+                    <Label fx:id="statusLabel" text="Chargement…" styleClass="accueil-status"/>
+                </VBox>
+            </HBox>
+
+            <HBox spacing="10" styleClass="accueil-quick-actions">
+                <Button text="+  Nouveau rendez-vous" styleClass="primary-button"
+                        onAction="#onAddAppointment"/>
+                <Button text="+  Ajouter un patient" styleClass="secondary-button"
+                        onAction="#onAddPatient"/>
+                <Button fx:id="doctorQuickAction" text="+  Ajouter un médecin"
+                        styleClass="secondary-button" onAction="#onAddDoctor"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="unreadLabel" text="0 notification non lue"
+                        styleClass="accueil-notification-button" onAction="#onOpenNotifications"/>
+            </HBox>
+
+            <HBox spacing="12">
+                <VBox styleClass="accueil-stat-card" HBox.hgrow="ALWAYS">
+                    <Label text="AUJOURD'HUI" styleClass="accueil-stat-title"/>
+                    <Label fx:id="todayCountLabel" text="—" styleClass="accueil-stat-value"/>
+                    <Label text="rendez-vous programmés" styleClass="accueil-stat-caption"/>
+                </VBox>
+                <VBox styleClass="accueil-stat-card" HBox.hgrow="ALWAYS">
+                    <Label text="À VENIR" styleClass="accueil-stat-title"/>
+                    <Label fx:id="upcomingCountLabel" text="—" styleClass="accueil-stat-value"/>
+                    <Label text="rendez-vous planifiés" styleClass="accueil-stat-caption"/>
+                </VBox>
+                <VBox styleClass="accueil-stat-card" HBox.hgrow="ALWAYS">
+                    <Label text="EFFECTUÉS" styleClass="accueil-stat-title"/>
+                    <Label fx:id="completedCountLabel" text="—" styleClass="accueil-stat-value"/>
+                    <Label text="consultations terminées" styleClass="accueil-stat-caption"/>
+                </VBox>
+                <VBox styleClass="accueil-stat-card" HBox.hgrow="ALWAYS">
+                    <Label text="ANNULÉS" styleClass="accueil-stat-title"/>
+                    <Label fx:id="cancelledCountLabel" text="—" styleClass="accueil-stat-value"/>
+                    <Label text="rendez-vous annulés" styleClass="accueil-stat-caption"/>
+                </VBox>
+                <Button fx:id="doctorCountCard" styleClass="accueil-stat-card accueil-doctor-card"
+                        disable="true" focusTraversable="false">
+                    <graphic>
+                        <VBox spacing="5">
+                            <Label text="MÉDECINS"
+                                   styleClass="accueil-stat-title"/>
+                            <Label fx:id="doctorCountLabel" text="—"
+                                   styleClass="accueil-stat-value"/>
+                            <Label text="professionnels actifs"
+                                   styleClass="accueil-stat-caption"/>
+                        </VBox>
+                    </graphic>
+                </Button>
+            </HBox>
+
+            <GridPane hgap="14" vgap="14">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="45" hgrow="ALWAYS"/>
+                    <ColumnConstraints percentWidth="55" hgrow="ALWAYS"/>
+                </columnConstraints>
+                <VBox GridPane.columnIndex="0" styleClass="accueil-panel" spacing="12">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <VBox spacing="3">
+                            <Label text="Prochains rendez-vous" styleClass="accueil-section-title"/>
+                            <Label text="Les consultations planifiées aujourd'hui"
+                                   styleClass="accueil-section-subtitle"/>
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Tout voir" styleClass="small-button"
+                                onAction="#onOpenAppointments"/>
+                    </HBox>
+                    <Separator/>
+                    <VBox fx:id="appointmentsBox" spacing="8"/>
+                    <Label fx:id="appointmentEmptyLabel"
+                           text="Aucun rendez-vous à venir aujourd'hui."
+                           styleClass="accueil-empty" visible="false" managed="false"/>
+                </VBox>
+                <VBox GridPane.columnIndex="1" styleClass="accueil-panel" spacing="12">
+                    <HBox alignment="CENTER_LEFT">
+                        <VBox spacing="3">
+                            <Label text="Smart Insights" styleClass="accueil-section-title"/>
+                            <Label text="Suggestions prudentes pour mieux répartir l'activité"
+                                   styleClass="accueil-section-subtitle"/>
+                        </VBox>
+                    </HBox>
+                    <Separator/>
+                    <Label fx:id="insightStatusLabel" text="Analyse du planning…"
+                           styleClass="accueil-empty"/>
+                    <VBox fx:id="recommendationsBox" spacing="10"/>
+                </VBox>
+            </GridPane>
+        </VBox>
+    </content>
+</ScrollPane>
