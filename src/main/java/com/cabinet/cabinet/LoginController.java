@@ -4,12 +4,14 @@ import com.cabinet.cabinet.dao.UtilisateurDAO;
 import com.cabinet.cabinet.model.Utilisateur;
 import com.cabinet.cabinet.service.ThemeManager;
 import com.cabinet.cabinet.service.UserSession;
+import com.cabinet.cabinet.service.AuditService;
 import com.cabinet.cabinet.util.UiMotion;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
 import javafx.animation.RotateTransition;
 import javafx.animation.ScaleTransition;
 import javafx.animation.Timeline;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -27,7 +29,6 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import java.io.IOException;
-import java.sql.SQLException;
 import java.util.Optional;
 
 public class LoginController {
@@ -39,6 +40,7 @@ public class LoginController {
     @FXML private Button loginButton;
 
     private final UtilisateurDAO utilisateurDAO = new UtilisateurDAO();
+    private final AuditService auditService = new AuditService();
 
     @FXML
     private void initialize() {
@@ -130,25 +132,44 @@ public class LoginController {
             return;
         }
 
-        try {
-            Optional<Utilisateur> user = utilisateurDAO.authenticateUser(u, p);
-            if (user.isPresent()) {
-                UserSession.getInstance().login(user.get());
-                errorLabel.setVisible(false);
-                try {
-                    FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("main-view.fxml"));
-                    Stage stage = (Stage) usernameField.getScene().getWindow();
-                    stage.setScene(new Scene(loader.load(), 1180, 740));
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            } else {
-                showLoginError("Identifiants incorrects.");
+        loginButton.setDisable(true);
+        Task<Optional<Utilisateur>> task = new Task<>() {
+            @Override
+            protected Optional<Utilisateur> call() throws Exception {
+                Optional<Utilisateur> user = utilisateurDAO.authenticateUser(u, p);
+                if (user.isPresent()) auditService.recordLoginSuccess(user.get());
+                else auditService.recordLoginFailure(u);
+                return user;
             }
-        } catch (SQLException e) {
-            showLoginError("Erreur de connexion à la base de données.");
-            e.printStackTrace();
-        }
+        };
+        task.setOnSucceeded(event -> {
+            loginButton.setDisable(false);
+            Optional<Utilisateur> user = task.getValue();
+            if (user.isEmpty()) {
+                showLoginError("Identifiants incorrects.");
+                return;
+            }
+            UserSession.getInstance().login(user.get());
+            errorLabel.setVisible(false);
+            try {
+                FXMLLoader loader = new FXMLLoader(
+                        HelloApplication.class.getResource("main-view.fxml"));
+                Stage stage = (Stage) usernameField.getScene().getWindow();
+                stage.setScene(new Scene(loader.load(), 1180, 740));
+            } catch (IOException exception) {
+                UserSession.getInstance().logout();
+                showLoginError("Impossible d'ouvrir l'application.");
+                exception.printStackTrace();
+            }
+        });
+        task.setOnFailed(event -> {
+            loginButton.setDisable(false);
+            showLoginError("Erreur d'accès aux données d'authentification ou au journal d'audit.");
+            task.getException().printStackTrace();
+        });
+        Thread thread = new Thread(task, "login-authentication");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private void showLoginError(String message) {

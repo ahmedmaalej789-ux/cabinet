@@ -7,10 +7,12 @@ import com.cabinet.cabinet.model.Medecin;
 import com.cabinet.cabinet.model.Patient;
 import com.cabinet.cabinet.model.RendezVous;
 import com.cabinet.cabinet.service.AppointmentCreationService;
+import com.cabinet.cabinet.service.AppointmentManagementService;
 import com.cabinet.cabinet.service.DoctorScheduleService;
 import com.cabinet.cabinet.service.NotificationService;
 import com.cabinet.cabinet.util.UiMotion;
 import javafx.collections.FXCollections;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
@@ -43,23 +45,17 @@ public class RdvDialogController {
     private final DoctorScheduleService scheduleService = new DoctorScheduleService();
     private final AppointmentCreationService appointmentCreationService =
             new AppointmentCreationService();
+    private final AppointmentManagementService appointmentService =
+            new AppointmentManagementService();
     private final NotificationService notificationService = new NotificationService();
     private boolean editMode = false;
     private int rdvId = 0;
     private boolean saved = false;
+    private RendezVous pendingAppointment;
+    private Medecin pendingDoctor;
 
     @FXML
     private void initialize() {
-        try {
-            medecinBox.setItems(FXCollections.observableArrayList(new MedecinDAO().findAll()));
-            patientBox.setItems(FXCollections.observableArrayList(new PatientDAO().findAll()));
-        } catch (IllegalArgumentException e) {
-            messageLabel.setText(e.getMessage());
-        } catch (SQLException e) {
-            messageLabel.setText("Erreur de base de données.");
-            e.printStackTrace();
-        }
-
         medecinBox.setConverter(new StringConverter<>() {
             @Override public String toString(Medecin m) {
                 return m == null ? "" : m.getNom() + " " + m.getPrenom() + " — " + m.getSpecialite();
@@ -110,14 +106,41 @@ public class RdvDialogController {
 
         statutBox.setItems(FXCollections.observableArrayList("Planifié", "Effectué", "Annulé"));
         statutBox.setValue("Planifié");
+        Task<AppointmentOptions> task = new Task<>() {
+            @Override
+            protected AppointmentOptions call() throws SQLException {
+                return new AppointmentOptions(new MedecinDAO().findAll(),
+                        new PatientDAO().findAll());
+            }
+        };
+        task.setOnSucceeded(event -> {
+            medecinBox.setItems(FXCollections.observableArrayList(
+                    task.getValue().doctors()));
+            patientBox.setItems(FXCollections.observableArrayList(
+                    task.getValue().patients()));
+            if (pendingAppointment != null) selectAppointment(pendingAppointment);
+            else if (pendingDoctor != null) selectDoctor(pendingDoctor);
+        });
+        task.setOnFailed(event -> {
+            messageLabel.setText("Chargement des patients et médecins impossible.");
+            task.getException().printStackTrace();
+        });
+        Thread thread = new Thread(task, "appointment-dialog-options");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     // Edit mode: only the date/time and the status can change
     public void setRdv(RendezVous r) {
+        pendingAppointment = r;
         editMode = true;
         rdvId = r.getId();
         titleLabel.setText("Modifier le rendez-vous");
 
+        selectAppointment(r);
+    }
+
+    private void selectAppointment(RendezVous r) {
         medecinBox.getItems().stream()
                 .filter(m -> m.getMatricule().equals(r.getMatriculeMedecin()))
                 .findFirst().ifPresent(medecinBox::setValue);
@@ -148,12 +171,19 @@ public class RdvDialogController {
         }
         heureBox.setValue(value);
         if (doctor != null) {
-            medecinBox.setValue(doctor);
+            pendingDoctor = doctor;
+            selectDoctor(doctor);
         }
         statutBox.setValue("Planifié");
     }
 
     public boolean isSaved() { return saved; }
+
+    private void selectDoctor(Medecin doctor) {
+        medecinBox.getItems().stream()
+                .filter(item -> item.getMatricule().equals(doctor.getMatricule()))
+                .findFirst().ifPresent(medecinBox::setValue);
+    }
 
     @FXML
     private void onEnregistrer() {
@@ -181,33 +211,46 @@ public class RdvDialogController {
             return;
         }
 
-        try {
-            if ("Planifié".equals(statut) && !creatingPatient) {
-                scheduleService.validateAppointment(
-                        m.getMatricule(), dateHeure, editMode ? rdvId : 0);
-            }
-            if (editMode) {
-                dao.update(rdvId, dateHeure, statut);
-                notificationService.appointmentModified(rdvId);
-            } else if (creatingPatient) {
-                int appointmentId = appointmentCreationService.createWithNewPatient(
-                        m.getMatricule(), newPatient, dateHeure, statut);
+        Task<Integer> task = new Task<>() {
+            @Override
+            protected Integer call() throws Exception {
+                com.cabinet.cabinet.service.UserSession.getInstance()
+                        .requireAppointmentManagement();
+                if ("Planifié".equals(statut) && !creatingPatient) {
+                    scheduleService.validateAppointment(
+                            m.getMatricule(), dateHeure, editMode ? rdvId : 0);
+                }
+                if (editMode) {
+                    appointmentService.update(rdvId, dateHeure, statut);
+                    notificationService.appointmentModified(rdvId);
+                    return rdvId;
+                }
+                int appointmentId = creatingPatient
+                        ? appointmentCreationService.createWithNewPatient(
+                                m.getMatricule(), newPatient, dateHeure, statut)
+                        : appointmentService.create(
+                                m.getMatricule(), p.getTelephone(), dateHeure, statut);
                 notificationService.appointmentCreated(appointmentId);
-            } else {
-                int appointmentId = dao.insert(
-                        m.getMatricule(), p.getTelephone(), dateHeure, statut);
-                notificationService.appointmentCreated(appointmentId);
+                return appointmentId;
             }
+        };
+        messageLabel.setText("Enregistrement du rendez-vous…");
+        task.setOnSucceeded(event -> {
             saved = true;
             close();
-        } catch (IllegalArgumentException e) {
-            messageLabel.setText(e.getMessage());
-        } catch (SQLException e) {
-            messageLabel.setText(e.getErrorCode() == 1062
-                    ? "Ce numéro de téléphone existe déjà."
-                    : "Erreur de base de données.");
-            e.printStackTrace();
-        }
+        });
+        task.setOnFailed(event -> {
+            Throwable failure = task.getException();
+            if (failure instanceof SQLException sql && sql.getErrorCode() == 1062) {
+                messageLabel.setText("Ce numéro de téléphone existe déjà.");
+            } else {
+                messageLabel.setText(failure == null || failure.getMessage() == null
+                        ? "Erreur d'enregistrement." : failure.getMessage());
+            }
+        });
+        Thread thread = new Thread(task, "appointment-save");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private Patient readNewPatient() {
@@ -232,4 +275,7 @@ public class RdvDialogController {
     private void close() {
         ((Stage) titleLabel.getScene().getWindow()).close();
     }
+
+    private record AppointmentOptions(
+            java.util.List<Medecin> doctors, java.util.List<Patient> patients) {}
 }

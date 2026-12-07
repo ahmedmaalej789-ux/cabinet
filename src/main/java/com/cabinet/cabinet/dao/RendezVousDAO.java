@@ -39,6 +39,22 @@ public class RendezVousDAO {
         }
     }
 
+    public RendezVous findById(Connection connection, int id) throws SQLException {
+        String sql = "SELECT r.id, r.matricule_medecin, r.telephone_patient, r.date_heure, r.statut, "
+                + "m.nom AS m_nom, m.prenom AS m_prenom, m.specialite, "
+                + "p.nom AS p_nom, p.prenom AS p_prenom "
+                + "FROM rendez_vous r "
+                + "JOIN medecin m ON m.matricule = r.matricule_medecin "
+                + "JOIN patient p ON p.telephone = r.telephone_patient "
+                + "WHERE r.id = ? FOR UPDATE";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, id);
+            try (ResultSet result = statement.executeQuery()) {
+                return result.next() ? map(result) : null;
+            }
+        }
+    }
+
     // statut = null -> all statuses; keyword searches doctor and patient name/phone
     public List<RendezVous> find(String statut, String keyword) throws SQLException {
         StringBuilder sql = new StringBuilder(
@@ -220,6 +236,30 @@ public class RendezVousDAO {
             }
         }
     }
+
+    public boolean hasOverlappingAppointment(
+            Connection connection,
+            String matricule,
+            LocalDateTime start,
+            LocalDateTime end,
+            int excludeId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM rendez_vous "
+                + "WHERE matricule_medecin = ? "
+                + "AND statut = 'Planifié' "
+                + "AND date_heure < ? "
+                + "AND DATE_ADD(date_heure, INTERVAL 30 MINUTE) > ? "
+                + "AND id <> ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, matricule);
+            ps.setTimestamp(2, Timestamp.valueOf(end));
+            ps.setTimestamp(3, Timestamp.valueOf(start));
+            ps.setInt(4, excludeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) > 0;
+            }
+        }
+    }
     public int insert(String matricule, String telephone, LocalDateTime dateHeure, String statut)
             throws SQLException {
         try (Connection c = DBConnection.getConnection()) {
@@ -245,9 +285,15 @@ public class RendezVousDAO {
 
     // Modifier le statut ou la date
     public void update(int id, LocalDateTime dateHeure, String statut) throws SQLException {
+        try (Connection c = DBConnection.getConnection()) {
+            update(c, id, dateHeure, statut);
+        }
+    }
+
+    public void update(Connection c, int id, LocalDateTime dateHeure, String statut)
+            throws SQLException {
         String sql = "UPDATE rendez_vous SET date_heure = ?, statut = ? WHERE id = ?";
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setTimestamp(1, Timestamp.valueOf(dateHeure));
             ps.setString(2, statut);
             ps.setInt(3, id);
@@ -255,14 +301,41 @@ public class RendezVousDAO {
         }
     }
 
+    public void updateRescheduled(
+            Connection connection,
+            int id,
+            LocalDateTime expectedOriginal,
+            LocalDateTime proposed) throws SQLException {
+        String sql = "UPDATE rendez_vous SET date_heure = ? "
+                + "WHERE id = ? AND date_heure = ? AND statut = 'Planifié'";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setTimestamp(1, Timestamp.valueOf(proposed));
+            statement.setInt(2, id);
+            statement.setTimestamp(3, Timestamp.valueOf(expectedOriginal));
+            if (statement.executeUpdate() != 1) {
+                throw new SQLException(
+                        "Le rendez-vous a changé depuis le calcul de la recommandation.");
+            }
+        }
+    }
+
     public void cancel(int id) throws SQLException {
         updateStatus(id, "Annulé");
     }
 
+    public void cancel(Connection connection, int id) throws SQLException {
+        updateStatus(connection, id, "Annulé");
+    }
+
     public void updateStatus(int id, String statut) throws SQLException {
+        try (Connection c = DBConnection.getConnection()) {
+            updateStatus(c, id, statut);
+        }
+    }
+
+    public void updateStatus(Connection c, int id, String statut) throws SQLException {
         String sql = "UPDATE rendez_vous SET statut = ? WHERE id = ?";
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, statut);
             ps.setInt(2, id);
             ps.executeUpdate();

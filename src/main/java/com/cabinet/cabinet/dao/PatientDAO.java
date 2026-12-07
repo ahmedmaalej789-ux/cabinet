@@ -80,9 +80,14 @@ public class PatientDAO {
 
     // Le téléphone identifie le patient et ne change pas
     public void update(Patient p) throws SQLException {
+        try (Connection c = DBConnection.getConnection()) {
+            update(c, p);
+        }
+    }
+
+    public void update(Connection c, Patient p) throws SQLException {
         String sql = "UPDATE patient SET nom = ?, prenom = ?, date_naissance = ? WHERE telephone = ?";
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, p.getNom());
             ps.setString(2, p.getPrenom());
             ps.setDate(3, Date.valueOf(p.getDateNaissance()));
@@ -92,9 +97,14 @@ public class PatientDAO {
     }
 
     public void delete(String telephone) throws SQLException {
+        try (Connection c = DBConnection.getConnection()) {
+            delete(c, telephone);
+        }
+    }
+
+    public void delete(Connection c, String telephone) throws SQLException {
         String sql = "DELETE FROM patient WHERE telephone = ?";
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, telephone);
             ps.executeUpdate();
         }

@@ -22,6 +22,7 @@ public class DoctorReassignmentService {
 
     private final MedecinDAO medecinDAO;
     private final RendezVousDAO rendezVousDAO;
+    private final AuditService auditService = new AuditService();
 
     public record TimeSlot(LocalDateTime start, LocalDateTime end) {
         public boolean overlapsWith(TimeSlot other) {
@@ -50,6 +51,7 @@ public class DoctorReassignmentService {
      * Calculates the reassignment plan by fetching data from the database.
      */
     public ReassignmentPlan calculateReassignment(Medecin doctorToDelete) throws SQLException {
+        UserSession.getInstance().requireAdmin();
         List<RendezVous> doctorAppointments = rendezVousDAO.findByMedecin(doctorToDelete.getMatricule());
         if (doctorAppointments.isEmpty()) {
             return new ReassignmentPlan(doctorToDelete, Collections.emptyList(), Collections.emptyList(), 0);
@@ -202,6 +204,7 @@ public class DoctorReassignmentService {
      * All-or-nothing: either all appointments are reassigned and doctor is deleted, or rolled back.
      */
     public void executeReassignment(ReassignmentPlan plan) throws SQLException {
+        UserSession.getInstance().requireAdmin();
         if (!plan.isFullyReassignable()) {
             throw new IllegalStateException("Impossible d'exécuter la réassignation : des rendez-vous ne peuvent pas être réassignés.");
         }
@@ -212,10 +215,18 @@ public class DoctorReassignmentService {
                 // 1. Reassign every appointment
                 for (ReassignmentItem item : plan.getAssignments()) {
                     rendezVousDAO.updateDoctor(c, item.appointment().getId(), item.replacementDoctor().getMatricule());
+                    auditService.record(c, "DOCTOR_REASSIGN", "APPOINTMENT",
+                            Integer.toString(item.appointment().getId()),
+                            "Médecin réaffecté de "
+                                    + plan.getDoctorToDelete().getMatricule() + " à "
+                                    + item.replacementDoctor().getMatricule());
                 }
 
                 // 2. Delete the original doctor
                 medecinDAO.delete(c, plan.getDoctorToDelete().getMatricule());
+                auditService.record(c, "DELETE", "DOCTOR",
+                        plan.getDoctorToDelete().getMatricule(),
+                        "Médecin supprimé après réaffectation des rendez-vous");
 
                 // 3. Commit transaction
                 c.commit();

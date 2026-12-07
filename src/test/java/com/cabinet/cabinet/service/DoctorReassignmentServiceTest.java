@@ -2,7 +2,10 @@ package com.cabinet.cabinet.service;
 
 import com.cabinet.cabinet.model.Medecin;
 import com.cabinet.cabinet.model.RendezVous;
+import com.cabinet.cabinet.model.Role;
+import com.cabinet.cabinet.model.Utilisateur;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -29,6 +32,11 @@ class DoctorReassignmentServiceTest {
         docCardio1 = new Medecin("MED-CAR1", "Martin", "Alice", "Cardiologie", "0600000002");
         docCardio2 = new Medecin("MED-CAR2", "Bernard", "Bob", "Cardiologie", "0600000003");
         docDentiste = new Medecin("MED-DEN", "Durand", "Claire", "Dentiste", "0600000004");
+    }
+
+    @AfterEach
+    void clearSession() {
+        UserSession.getInstance().logout();
     }
 
     @Test
@@ -224,6 +232,7 @@ class DoctorReassignmentServiceTest {
     @Test
     @DisplayName("All-or-Nothing check: partial failure makes whole plan non-reassignable")
     void testAllOrNothingGuarantee() {
+        UserSession.getInstance().login(new Utilisateur("test-admin", "Test Admin", Role.ADMIN));
         LocalDateTime availableSlot = LocalDateTime.of(2026, 11, 20, 9, 0);
         LocalDateTime busySlot = LocalDateTime.of(2026, 11, 20, 10, 0);
 

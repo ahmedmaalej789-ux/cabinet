@@ -25,9 +25,24 @@ public class DoctorScheduleDAO {
 
     private List<DoctorSchedulePeriod> queryPeriods(
             String sql, String matricule, int dayOfWeek) throws SQLException {
+        try (Connection c = DBConnection.getConnection()) {
+            return queryPeriods(c, sql, matricule, dayOfWeek);
+        }
+    }
+
+    public List<DoctorSchedulePeriod> findPeriods(
+            Connection connection, String matricule, int dayOfWeek) throws SQLException {
+        String sql = "SELECT * FROM doctor_schedule_period "
+                + "WHERE matricule_medecin = ? AND day_of_week = ? "
+                + "ORDER BY start_time";
+        return queryPeriods(connection, sql, matricule, dayOfWeek);
+    }
+
+    private List<DoctorSchedulePeriod> queryPeriods(
+            Connection connection, String sql, String matricule, int dayOfWeek)
+            throws SQLException {
         List<DoctorSchedulePeriod> result = new ArrayList<>();
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, matricule);
             if (dayOfWeek > 0) ps.setInt(2, dayOfWeek);
             try (ResultSet rs = ps.executeQuery()) {
@@ -74,9 +89,24 @@ public class DoctorScheduleDAO {
         String sql = "SELECT * FROM doctor_unavailability "
                 + "WHERE matricule_medecin = ? AND unavailable_date = ? "
                 + "ORDER BY start_time";
+        try (Connection c = DBConnection.getConnection()) {
+            return findUnavailability(c, sql, matricule, date);
+        }
+    }
+
+    public List<DoctorUnavailability> findUnavailability(
+            Connection connection, String matricule, LocalDate date) throws SQLException {
+        String sql = "SELECT * FROM doctor_unavailability "
+                + "WHERE matricule_medecin = ? AND unavailable_date = ? "
+                + "ORDER BY start_time";
+        return findUnavailability(connection, sql, matricule, date);
+    }
+
+    private List<DoctorUnavailability> findUnavailability(
+            Connection connection, String sql, String matricule, LocalDate date)
+            throws SQLException {
         List<DoctorUnavailability> result = new ArrayList<>();
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, matricule);
             ps.setDate(2, Date.valueOf(date));
             try (ResultSet rs = ps.executeQuery()) {

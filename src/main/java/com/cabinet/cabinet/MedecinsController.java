@@ -1,12 +1,13 @@
 package com.cabinet.cabinet;
 
-import com.cabinet.cabinet.dao.MedecinDAO;
 import com.cabinet.cabinet.model.Medecin;
 import com.cabinet.cabinet.service.DoctorReassignmentService;
+import com.cabinet.cabinet.service.DoctorManagementService;
 import com.cabinet.cabinet.service.ReassignmentPlan;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -25,7 +26,7 @@ public class MedecinsController {
             colSpecialite, colTelephone;
     @FXML private TableColumn<Medecin, Void> colActions;
 
-    private final MedecinDAO dao = new MedecinDAO();
+    private final DoctorManagementService doctorService = new DoctorManagementService();
     private final DoctorReassignmentService reassignmentService = new DoctorReassignmentService();
     private final ObservableList<Medecin> data = FXCollections.observableArrayList();
 
@@ -64,12 +65,17 @@ public class MedecinsController {
     }
 
     private void loadData() {
-        try {
-            String k = searchField.getText().trim();
-            data.setAll(k.isEmpty() ? dao.findAll() : dao.search(k));
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+        String keyword = searchField.getText();
+        Task<java.util.List<Medecin>> task = new Task<>() {
+            @Override
+            protected java.util.List<Medecin> call() throws SQLException {
+                return doctorService.findAll(keyword);
+            }
+        };
+        task.setOnSucceeded(event -> data.setAll(task.getValue()));
+        task.setOnFailed(event -> showError("Erreur", "Impossible de charger les médecins : "
+                + task.getException().getMessage()));
+        start(task, "doctors-load");
     }
 
     @FXML private void onAjouter() { openDialog(null); }
@@ -117,50 +123,81 @@ public class MedecinsController {
     }
 
     private void delete(Medecin m) {
-        try {
-            ReassignmentPlan plan = reassignmentService.calculateReassignment(m);
-
-            // Scenario A: Doctor has no appointments
-            if (plan.hasNoAppointments()) {
-                Alert a = new Alert(Alert.AlertType.CONFIRMATION,
-                        "Êtes-vous sûr de vouloir supprimer le Dr. " + m.getNom() + " " + m.getPrenom()
-                                + " ?\nCe médecin n'a aucun rendez-vous associé.",
-                        ButtonType.YES, ButtonType.NO);
-                a.setHeaderText(null);
-                a.setTitle("Confirmation de suppression");
-                if (a.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
-                    dao.delete(m.getMatricule());
-                    showInformation("Suppression effectuée",
-                            "Le Dr. " + m.getNom() + " " + m.getPrenom() + " a été supprimé avec succès.");
-                    loadData();
-                }
-                return;
+        Task<ReassignmentPlan> task = new Task<>() {
+            @Override
+            protected ReassignmentPlan call() throws SQLException {
+                return reassignmentService.calculateReassignment(m);
             }
+        };
+        task.setOnSucceeded(event -> handleDeletionPlan(m, task.getValue()));
+        task.setOnFailed(event -> showError("Erreur lors de la suppression",
+                task.getException().getMessage()));
+        start(task, "doctor-delete-plan");
+    }
 
-            // Scenario B & C: Doctor has appointments -> open Reassignment Dialog
+    private void handleDeletionPlan(Medecin doctor, ReassignmentPlan plan) {
+        if (plan.hasNoAppointments()) {
+            Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
+                    "Êtes-vous sûr de vouloir supprimer le Dr. " + doctor.getNom() + " "
+                            + doctor.getPrenom() + " ?\nCe médecin n'a aucun rendez-vous associé.",
+                    ButtonType.YES, ButtonType.NO);
+            confirmation.setHeaderText(null);
+            confirmation.setTitle("Confirmation de suppression");
+            if (confirmation.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
+                deleteDoctor(doctor);
+            }
+            return;
+        }
+
+        try {
             FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("doctor-reassignment-dialog.fxml"));
             Scene scene = new Scene(loader.load());
             DoctorReassignmentDialogController ctrl = loader.getController();
-            ctrl.setDoctor(m);
+            ctrl.setDoctor(doctor);
 
             Stage dialog = new Stage();
             dialog.initOwner(table.getScene().getWindow());
             dialog.initModality(Modality.APPLICATION_MODAL);
-            dialog.setTitle("Suppression & Réassignation — Dr. " + m.getNom() + " " + m.getPrenom());
+            dialog.setTitle("Suppression & Réassignation — Dr. "
+                    + doctor.getNom() + " " + doctor.getPrenom());
             dialog.setScene(scene);
             dialog.showAndWait();
 
             // Scenario D: Successful reassignment
             if (ctrl.isCompleted()) {
                 showInformation("Suppression et réassignation réussies",
-                        "Le Dr. " + m.getNom() + " " + m.getPrenom()
+                        "Le Dr. " + doctor.getNom() + " " + doctor.getPrenom()
                                 + " a été supprimé et ses rendez-vous ont été réassignés avec succès.");
                 loadData();
             }
-        } catch (SQLException | IOException e) {
-            e.printStackTrace();
+        } catch (IOException e) {
             showError("Erreur lors de la suppression", e.getMessage());
         }
+    }
+
+    private void deleteDoctor(Medecin doctor) {
+        Task<Void> task = new Task<>() {
+            @Override
+            protected Void call() throws SQLException {
+                doctorService.delete(doctor.getMatricule());
+                return null;
+            }
+        };
+        task.setOnSucceeded(event -> {
+            showInformation("Suppression effectuée",
+                    "Le Dr. " + doctor.getNom() + " " + doctor.getPrenom()
+                            + " a été supprimé avec succès.");
+            loadData();
+        });
+        task.setOnFailed(event -> showError(
+                "Erreur lors de la suppression", task.getException().getMessage()));
+        start(task, "doctor-delete");
+    }
+
+    private void start(Task<?> task, String name) {
+        Thread thread = new Thread(task, name);
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private void showInformation(String title, String content) {

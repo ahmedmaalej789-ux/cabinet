@@ -9,6 +9,7 @@ import com.cabinet.cabinet.service.UnassignedAppointment;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -115,13 +116,24 @@ public class DoctorReassignmentDialogController {
 
     private void refreshPlan() {
         if (doctorToDelete == null) return;
-        try {
-            this.currentPlan = reassignmentService.calculateReassignment(doctorToDelete);
+        btnConfirm.setDisable(true);
+        Task<ReassignmentPlan> task = new Task<>() {
+            @Override
+            protected ReassignmentPlan call() throws SQLException {
+                return reassignmentService.calculateReassignment(doctorToDelete);
+            }
+        };
+        task.setOnSucceeded(event -> {
+            currentPlan = task.getValue();
             renderPlanUI();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            showError("Erreur de base de données", "Impossible de calculer le plan de réassignation : " + e.getMessage());
-        }
+        });
+        task.setOnFailed(event -> {
+            btnConfirm.setDisable(true);
+            showError("Erreur de base de données",
+                    "Impossible de calculer le plan de réassignation : "
+                            + task.getException().getMessage());
+        });
+        start(task, "doctor-reassignment-plan");
     }
 
     private void renderPlanUI() {
@@ -245,14 +257,28 @@ public class DoctorReassignmentDialogController {
             return;
         }
 
-        try {
-            reassignmentService.executeReassignment(currentPlan);
+        ReassignmentPlan plan = currentPlan;
+        btnConfirm.setDisable(true);
+        btnConfirm.setText("Réassignation en cours…");
+        Task<Void> task = new Task<>() {
+            @Override
+            protected Void call() throws SQLException {
+                reassignmentService.executeReassignment(plan);
+                return null;
+            }
+        };
+        task.setOnSucceeded(event -> {
             completed = true;
             close();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            showError("Erreur d'exécution", "La transaction de réassignation a échoué et a été annulée : " + e.getMessage());
-        }
+        });
+        task.setOnFailed(event -> {
+            btnConfirm.setDisable(false);
+            btnConfirm.setText("Confirmer et supprimer");
+            showError("Erreur d'exécution",
+                    "La transaction de réassignation a échoué et a été annulée : "
+                            + task.getException().getMessage());
+        });
+        start(task, "doctor-reassignment-execute");
     }
 
     @FXML
@@ -262,6 +288,12 @@ public class DoctorReassignmentDialogController {
 
     private void close() {
         ((Stage) titleLabel.getScene().getWindow()).close();
+    }
+
+    private void start(Task<?> task, String name) {
+        Thread thread = new Thread(task, name);
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private void showError(String title, String message) {

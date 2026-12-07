@@ -7,7 +7,7 @@
 
     <HBox styleClass="toolbar" spacing="12" alignment="CENTER_LEFT">
         <TextField fx:id="searchField" HBox.hgrow="ALWAYS"
-                   promptText="🔍  Rechercher par identifiant, nom ou rôle..."/>
+                   promptText="Rechercher par identifiant, nom, rôle ou médecin..."/>
         <Button text="+ Nouvel utilisateur" styleClass="primary-button" onAction="#onAjouter"/>
     </HBox>
 
@@ -17,6 +17,7 @@
                 <TableColumn fx:id="colUsername" text="IDENTIFIANT"/>
                 <TableColumn fx:id="colNom" text="NOM COMPLET"/>
                 <TableColumn fx:id="colRole" text="RÔLE"/>
+                <TableColumn fx:id="colDoctor" text="MÉDECIN ASSOCIÉ"/>
                 <TableColumn fx:id="colActions" text="ACTIONS" sortable="false"/>
             </columns>
             <columnResizePolicy>

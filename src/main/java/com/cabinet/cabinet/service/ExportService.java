@@ -1,6 +1,8 @@
 package com.cabinet.cabinet.service;
 
 import com.cabinet.cabinet.model.Patient;
+import com.cabinet.cabinet.model.Prescription;
+import com.cabinet.cabinet.model.PrescriptionItem;
 import com.cabinet.cabinet.model.RendezVous;
 
 import java.io.BufferedWriter;
@@ -218,6 +220,95 @@ public class ExportService {
         page.drawText("AuraHealth Medical - Centre de Consultations et de Soins Specialises", 45, 35, "F2", 8.5, 0.4, 0.4, 0.4);
         page.drawText("Tel: +33 1 40 50 60 70 | Courriel: contact@aurahealth-cabinet.fr", 45, 22, "F1", 8, 0.5, 0.5, 0.5);
 
+        pdf.save(file);
+    }
+
+    public void exportPrescriptionPdf(Prescription prescription, Patient patient, File file)
+            throws IOException {
+        if (prescription == null || patient == null) {
+            throw new IllegalArgumentException("Ordonnance et patient requis pour le PDF.");
+        }
+        SimplePdfGenerator pdf = new SimplePdfGenerator();
+        int linesPerPage = 9;
+        int pageCount = Math.max(1,
+                (int) Math.ceil(prescription.items().size() / (double) linesPerPage));
+        for (int pageIndex = 0; pageIndex < pageCount; pageIndex++) {
+            SimplePdfGenerator.PdfPage page = pdf.addA4Page();
+            double width = page.getWidth();
+            double height = page.getHeight();
+            page.drawRect(0, height - 112, width, 112, 0.06, 0.20, 0.38, true, false);
+            page.drawText("CURAE · CABINET MEDICAL", 42, height - 42,
+                    "F2", 19, 1, 1, 1);
+            page.drawText("ORDONNANCE MEDICALE", 42, height - 68,
+                    "F2", 13, 0.82, 0.91, 1);
+            page.drawText("Reference : " + prescription.reference(), 42, height - 91,
+                    "F1", 10, 0.9, 0.94, 1);
+            page.drawText("Emise le : " + DATE_FMT.format(prescription.issuedAt()),
+                    360, height - 68, "F1", 10, 0.9, 0.94, 1);
+
+            double y = height - 145;
+            page.drawRect(38, y - 100, width - 76, 88,
+                    0.95, 0.97, 0.99, true, true);
+            page.drawText("PATIENT", 52, y - 32, "F2", 9, 0.28, 0.36, 0.45);
+            page.drawText(patient.getNom() + " " + patient.getPrenom(), 52, y - 51,
+                    "F2", 12, 0.08, 0.15, 0.23);
+            page.drawText("Telephone : " + patient.getTelephone(), 52, y - 72,
+                    "F1", 9, 0.22, 0.29, 0.38);
+            page.drawText("PRESCRIPTEUR", 315, y - 32, "F2", 9,
+                    0.28, 0.36, 0.45);
+            page.drawText("Dr. " + prescription.doctorName(), 315, y - 51,
+                    "F2", 11, 0.08, 0.15, 0.23);
+            page.drawText(prescription.specialty(), 315, y - 72,
+                    "F1", 9, 0.22, 0.29, 0.38);
+            y -= 128;
+            page.drawText("Consultation du "
+                            + DATETIME_FMT.format(prescription.consultationDate()),
+                    44, y, "F1", 9, 0.35, 0.4, 0.48);
+            y -= 26;
+            page.drawRect(38, y - 24, width - 76, 24,
+                    0.08, 0.25, 0.4, true, false);
+            page.drawText("MEDICAMENT", 48, y - 16, "F2", 9, 1, 1, 1);
+            page.drawText("POSOLOGIE", 240, y - 16, "F2", 9, 1, 1, 1);
+            page.drawText("DUREE / VOIE", 390, y - 16, "F2", 9, 1, 1, 1);
+            y -= 24;
+            int begin = pageIndex * linesPerPage;
+            int end = Math.min(begin + linesPerPage, prescription.items().size());
+            for (int i = begin; i < end; i++) {
+                PrescriptionItem item = prescription.items().get(i);
+                double rowHeight = 38;
+                y -= rowHeight;
+                if (i % 2 == 0) {
+                    page.drawRect(38, y, width - 76, rowHeight,
+                            0.97, 0.98, 0.99, true, false);
+                }
+                page.drawText(truncate(item.medicationName(), 28), 48, y + 24,
+                        "F2", 9, 0.12, 0.18, 0.24);
+                page.drawText(truncate(item.frequency(), 23) + " · "
+                                + truncate(item.dosage(), 20),
+                        240, y + 24, "F1", 8.5, 0.2, 0.25, 0.3);
+                page.drawText(truncate(item.duration(), 12) + " · "
+                                + truncate(item.route(), 14),
+                        390, y + 24, "F1", 8.5, 0.2, 0.25, 0.3);
+                if (item.instructions() != null && !item.instructions().isBlank()) {
+                    page.drawText("Note : " + truncate(item.instructions(), 88),
+                            48, y + 9, "F1", 7.5, 0.35, 0.4, 0.45);
+                }
+                page.drawLine(38, y, width - 38, y,
+                        0.87, 0.9, 0.93, 0.5);
+            }
+            y -= 24;
+            if (pageIndex == 0 && prescription.generalInstructions() != null
+                    && !prescription.generalInstructions().isBlank()) {
+                page.drawText("Instructions générales : "
+                                + truncate(prescription.generalInstructions(), 90),
+                        44, y, "F1", 8.5, 0.18, 0.23, 0.3);
+            }
+            page.drawLine(38, 48, width - 38, 48, 0.82, 0.86, 0.9, 0.6);
+            page.drawText("Document confidentiel · A conserver par le patient",
+                    42, 33, "F3", 8, 0.45, 0.48, 0.52);
+            page.drawText("Page " + (pageIndex + 1) + " / " + pageCount,
+                    width - 92, 33, "F1", 8, 0.4, 0.44, 0.5);
+        }
         pdf.save(file);
     }
 

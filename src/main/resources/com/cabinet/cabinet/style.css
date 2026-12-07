@@ -297,6 +297,7 @@
 .card-sub { -fx-text-fill: -c-ink-mute; -fx-font-size: 13px; }
 .field-label { -fx-text-fill: -c-ink-soft; -fx-font-size: 12px; -fx-font-weight: 700; }
 .dialog-root { -fx-background-color: -c-surface; }
+.dialog-scroll, .dialog-scroll > .viewport { -fx-background-color: -c-surface; }
 .patient-inline-form {
     -fx-background-color: -c-surface-2;
     -fx-background-radius: 12;
@@ -304,6 +305,73 @@
     -fx-border-radius: 12;
     -fx-padding: 12;
 }
+
+.accueil-scroll, .accueil-scroll > .viewport { -fx-background-color: transparent; }
+.accueil-root { -fx-padding: 2 2 22 2; }
+.accueil-hero {
+    -fx-background-color: linear-gradient(to right, -c-surface, -c-brand-soft);
+    -fx-background-radius: 18;
+    -fx-border-color: -c-line;
+    -fx-border-radius: 18;
+    -fx-padding: 20 24;
+}
+.accueil-welcome { -fx-text-fill: -c-ink; -fx-font-size: 25px; -fx-font-weight: 900; }
+.accueil-date { -fx-text-fill: -c-brand-ink; -fx-font-size: 13px; -fx-font-weight: 800; }
+.accueil-subtitle, .accueil-status, .accueil-section-subtitle {
+    -fx-text-fill: -c-ink-mute;
+    -fx-font-size: 11px;
+}
+.accueil-quick-actions { -fx-alignment: CENTER_LEFT; }
+.accueil-notification-button {
+    -fx-background-color: -c-info-soft;
+    -fx-background-radius: 10;
+    -fx-text-fill: -c-info;
+    -fx-font-weight: 800;
+    -fx-padding: 9 14;
+    -fx-cursor: hand;
+}
+.accueil-stat-card {
+    -fx-background-color: -c-surface;
+    -fx-background-radius: 15;
+    -fx-border-color: -c-line;
+    -fx-border-radius: 15;
+    -fx-padding: 15 16;
+    -fx-spacing: 5;
+    -fx-effect: dropshadow(gaussian, -c-shadow, 12, 0, 0, 3);
+}
+.accueil-doctor-card { -fx-alignment: CENTER_LEFT; -fx-content-display: GRAPHIC_ONLY; }
+.accueil-stat-title { -fx-text-fill: -c-ink-mute; -fx-font-size: 9px; -fx-font-weight: 900; }
+.accueil-stat-value { -fx-text-fill: -c-ink; -fx-font-size: 26px; -fx-font-weight: 900; }
+.accueil-stat-caption { -fx-text-fill: -c-ink-soft; -fx-font-size: 10px; }
+.accueil-panel {
+    -fx-background-color: -c-surface;
+    -fx-background-radius: 16;
+    -fx-border-color: -c-line;
+    -fx-border-radius: 16;
+    -fx-padding: 16;
+    -fx-effect: dropshadow(gaussian, -c-shadow, 13, 0, 0, 3);
+}
+.accueil-section-title { -fx-text-fill: -c-ink; -fx-font-size: 15px; -fx-font-weight: 900; }
+.accueil-empty { -fx-text-fill: -c-ink-mute; -fx-font-size: 11px; -fx-padding: 6 0; }
+.accueil-appointment-row {
+    -fx-background-color: -c-surface-2;
+    -fx-background-radius: 11;
+    -fx-padding: 9 11;
+    -fx-alignment: CENTER_LEFT;
+}
+.accueil-appointment-time { -fx-text-fill: -c-brand-ink; -fx-font-size: 13px; -fx-font-weight: 900; }
+.accueil-appointment-name { -fx-text-fill: -c-ink; -fx-font-size: 11px; -fx-font-weight: 800; }
+.accueil-appointment-meta { -fx-text-fill: -c-ink-soft; -fx-font-size: 10px; }
+.accueil-insight-card {
+    -fx-background-color: -c-surface-2;
+    -fx-background-radius: 12;
+    -fx-border-color: -c-line;
+    -fx-border-radius: 12;
+    -fx-padding: 11;
+}
+.accueil-insight-heading { -fx-text-fill: -c-ink; -fx-font-size: 11px; -fx-font-weight: 900; }
+.accueil-insight-move { -fx-text-fill: -c-brand-ink; -fx-font-size: 11px; -fx-font-weight: 800; }
+.accueil-insight-reason { -fx-text-fill: -c-ink-soft; -fx-font-size: 10px; }
 
 /* ===== INPUTS ===== */
 .text-field, .password-field, .combo-box, .date-picker {
@@ -384,6 +452,7 @@
 .badge-annule { -fx-background-color: -c-danger-soft; -fx-text-fill: -c-danger; }
 .badge-admin { -fx-background-color: -c-brand-soft; -fx-text-fill: -c-brand-ink; }
 .badge-secretary { -fx-background-color: -c-surface-2; -fx-text-fill: -c-ink-soft; -fx-border-color: -c-line; -fx-border-radius: 999; }
+.badge-doctor { -fx-background-color: -c-info-soft; -fx-text-fill: -c-info; }
 
 .stat-badge-positive { -fx-text-fill: -c-ok; -fx-background-color: -c-ok-soft; -fx-background-radius: 999; -fx-padding: 3 10; -fx-font-size: 11px; -fx-font-weight: 800; }
 .stat-badge-neutral { -fx-text-fill: -c-ink-soft; -fx-background-color: -c-surface-2; -fx-background-radius: 999; -fx-padding: 3 10; -fx-font-size: 11px; -fx-font-weight: 700; }

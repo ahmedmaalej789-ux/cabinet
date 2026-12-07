@@ -5,6 +5,7 @@ import com.cabinet.cabinet.dao.RendezVousDAO;
 import com.cabinet.cabinet.model.DoctorSchedulePeriod;
 import com.cabinet.cabinet.model.DoctorUnavailability;
 
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -68,6 +69,12 @@ public class DoctorScheduleService {
 
     public void validateAppointment(String matricule, LocalDateTime start, int excludeId)
             throws SQLException {
+        validateAppointment(null, matricule, start, excludeId);
+    }
+
+    public void validateAppointment(
+            Connection connection, String matricule, LocalDateTime start, int excludeId)
+            throws SQLException {
         if (matricule == null || matricule.isBlank()) {
             throw new IllegalArgumentException("Médecin requis.");
         }
@@ -81,7 +88,9 @@ public class DoctorScheduleService {
         LocalTime appointmentEnd = end.toLocalTime();
 
         List<DoctorSchedulePeriod> periods =
-                scheduleDao.findPeriods(matricule, dayOfWeek);
+                connection == null
+                        ? scheduleDao.findPeriods(matricule, dayOfWeek)
+                        : scheduleDao.findPeriods(connection, matricule, dayOfWeek);
         List<DoctorSchedulePeriod> workingPeriods = periods.stream()
                 .filter(p -> p.periodType() == DoctorSchedulePeriod.PeriodType.WORK)
                 .toList();
@@ -103,8 +112,11 @@ public class DoctorScheduleService {
             }
         }
 
-        for (DoctorUnavailability unavailable :
-                scheduleDao.findUnavailability(matricule, start.toLocalDate())) {
+        List<DoctorUnavailability> unavailability = connection == null
+                ? scheduleDao.findUnavailability(matricule, start.toLocalDate())
+                : scheduleDao.findUnavailability(
+                        connection, matricule, start.toLocalDate());
+        for (DoctorUnavailability unavailable : unavailability) {
             if (overlapsOnDay(appointmentStart, APPOINTMENT_DURATION,
                     unavailable.startTime(), unavailable.endTime())) {
                 throw new IllegalArgumentException(
@@ -114,7 +126,11 @@ public class DoctorScheduleService {
             }
         }
 
-        if (rendezVousDao.hasOverlappingAppointment(matricule, start, end, excludeId)) {
+        boolean overlaps = connection == null
+                ? rendezVousDao.hasOverlappingAppointment(matricule, start, end, excludeId)
+                : rendezVousDao.hasOverlappingAppointment(
+                        connection, matricule, start, end, excludeId);
+        if (overlaps) {
             throw new IllegalArgumentException(
                     "Le médecin a déjà un rendez-vous qui chevauche cet horaire.");
         }

@@ -14,6 +14,10 @@
             </StackPane>
             <Region prefHeight="16"/>
 
+            <Button fx:id="btnAccueil" text="Accueil" contentDisplay="TOP" styleClass="rail-button"
+                    maxWidth="Infinity" onAction="#showAccueil">
+                <graphic><Label text="⌂" styleClass="rail-icon"/></graphic>
+            </Button>
             <Button fx:id="btnRdv" text="Rendez-vous" contentDisplay="TOP" styleClass="rail-button"
                     maxWidth="Infinity" onAction="#showRdv">
                 <graphic><Label text="📅" styleClass="rail-icon"/></graphic>
@@ -38,6 +42,22 @@
                     maxWidth="Infinity" onAction="#showUtilisateurs">
                 <graphic><Label text="🔑" styleClass="rail-icon"/></graphic>
             </Button>
+            <Button fx:id="btnMedicalRecords" text="Dossier médical" contentDisplay="TOP"
+                    styleClass="rail-button" maxWidth="Infinity" onAction="#showMedicalRecords">
+                <graphic><Label text="✚" styleClass="rail-icon"/></graphic>
+            </Button>
+            <Button fx:id="btnPrescriptions" text="Ordonnances" contentDisplay="TOP"
+                    styleClass="rail-button" maxWidth="Infinity" onAction="#showPrescriptions">
+                <graphic><Label text="℞" styleClass="rail-icon"/></graphic>
+            </Button>
+            <Button fx:id="btnDoctorAnalytics" text="Statistiques" contentDisplay="TOP"
+                    styleClass="rail-button" maxWidth="Infinity" onAction="#showDoctorAnalytics">
+                <graphic><Label text="▥" styleClass="rail-icon"/></graphic>
+            </Button>
+            <Button fx:id="btnAudit" text="Journal d'audit" contentDisplay="TOP"
+                    styleClass="rail-button" maxWidth="Infinity" onAction="#showAudit">
+                <graphic><Label text="◷" styleClass="rail-icon"/></graphic>
+            </Button>
         </VBox>
     </left>
 
@@ -59,7 +79,8 @@
                         <Label fx:id="userRoleLabel" text="ROLE" styleClass="user-role"/>
                     </VBox>
                 </HBox>
-                <Button text="Déconnexion" styleClass="ghost-danger" onAction="#onLogout"/>
+                <Button fx:id="logoutButton" text="Déconnexion" styleClass="ghost-danger"
+                        onAction="#onLogout"/>
             </HBox>
 
             <StackPane fx:id="contentArea" styleClass="content-area" VBox.vgrow="ALWAYS"/>

@@ -1,8 +1,12 @@
 package com.cabinet.cabinet;
 
-import com.cabinet.cabinet.dao.PatientDAO;
 import com.cabinet.cabinet.model.Patient;
+import com.cabinet.cabinet.service.PatientManagementService;
 import javafx.fxml.FXML;
+import javafx.concurrent.Task;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -17,9 +21,10 @@ public class PatientDialogController {
     @FXML private Label titleLabel, messageLabel;
     @FXML private TextField telephoneField, nomField, prenomField;
     @FXML private DatePicker datePicker;
+    @FXML private Button saveButton;
 
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    private final PatientDAO dao = new PatientDAO();
+    private final PatientManagementService patientService = new PatientManagementService();
     private boolean editMode = false;
     private boolean saved = false;
 
@@ -67,18 +72,34 @@ public class PatientDialogController {
 
         Patient p = new Patient(telephoneField.getText().trim(), nomField.getText().trim(),
                 prenomField.getText().trim(), date);
-        try {
-            if (editMode) dao.update(p); else dao.insert(p);
+        Task<Void> task = new Task<>() {
+            @Override
+            protected Void call() throws SQLException {
+                if (editMode) patientService.update(p);
+                else patientService.create(p);
+                return null;
+            }
+        };
+        saveButton.setDisable(true);
+        messageLabel.setText("Enregistrement…");
+        task.setOnSucceeded(event -> {
             saved = true;
             close();
-        } catch (SQLException e) {
-            if (e.getErrorCode() == 1062) {
+        });
+        task.setOnFailed(event -> {
+            saveButton.setDisable(false);
+            Throwable failure = task.getException();
+            if (failure instanceof SQLException sql && sql.getErrorCode() == 1062) {
                 messageLabel.setText("Ce numéro de téléphone existe déjà.");
             } else {
-                messageLabel.setText("Erreur de base de données.");
-                e.printStackTrace();
+                messageLabel.setText(failure == null || failure.getMessage() == null
+                        ? "Erreur d'enregistrement." : failure.getMessage());
+                if (failure != null) failure.printStackTrace();
             }
-        }
+        });
+        Thread thread = new Thread(task, "patient-save");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     @FXML private void onAnnuler() { close(); }

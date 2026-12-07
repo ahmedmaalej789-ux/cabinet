@@ -19,7 +19,18 @@ class CalendarAgendaServiceTest {
     @BeforeEach
     void setUp() {
         appointmentDAO = new CapturingAppointmentDAO();
-        service = new CalendarAgendaService(appointmentDAO, new MedecinDAO());
+        service = new CalendarAgendaService(
+                appointmentDAO, new MedecinDAO(), new AuditService() {
+                    @Override
+                    public void record(String action, String entityType,
+                                       String entityId, String details) {
+                    }
+                }, new AppointmentManagementService(null, null) {
+                    @Override
+                    public void cancel(int id) {
+                        appointmentDAO.cancelledId = id;
+                    }
+                });
         UserSession.getInstance().logout();
     }
 

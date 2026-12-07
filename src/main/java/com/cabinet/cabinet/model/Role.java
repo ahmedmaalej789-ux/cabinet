@@ -2,7 +2,8 @@ package com.cabinet.cabinet.model;
 
 public enum Role {
     ADMIN("Administrateur"),
-    SECRETARY("Secrétaire");
+    SECRETARY("Secrétaire"),
+    DOCTOR("Médecin");
 
     private final String label;
 
@@ -21,6 +22,10 @@ public enum Role {
         String clean = str.trim().toUpperCase();
         if (clean.contains("ADMIN")) {
             return ADMIN;
+        }
+        if (clean.contains("DOCTOR") || clean.contains("MEDECIN")
+                || clean.contains("MÉDECIN")) {
+            return DOCTOR;
         }
         return SECRETARY;
     }

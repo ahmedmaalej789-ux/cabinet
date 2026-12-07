@@ -1,9 +1,11 @@
 package com.cabinet.cabinet;
 
-import com.cabinet.cabinet.dao.MedecinDAO;
 import com.cabinet.cabinet.model.Medecin;
+import com.cabinet.cabinet.service.DoctorManagementService;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.concurrent.Task;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -15,8 +17,9 @@ public class MedecinDialogController {
     @FXML private Label titleLabel, messageLabel;
     @FXML private TextField matriculeField, nomField, prenomField, telephoneField;
     @FXML private ComboBox<String> specialiteBox;
+    @FXML private Button saveButton;
 
-    private final MedecinDAO dao = new MedecinDAO();
+    private final DoctorManagementService doctorService = new DoctorManagementService();
     private boolean editMode = false;
     private boolean saved = false;
 
@@ -55,18 +58,34 @@ public class MedecinDialogController {
 
         Medecin m = new Medecin(matriculeField.getText().trim(), nomField.getText().trim(),
                 prenomField.getText().trim(), specialite, telephoneField.getText().trim());
-        try {
-            if (editMode) dao.update(m); else dao.insert(m);
+        Task<Void> task = new Task<>() {
+            @Override
+            protected Void call() throws SQLException {
+                if (editMode) doctorService.update(m);
+                else doctorService.create(m);
+                return null;
+            }
+        };
+        saveButton.setDisable(true);
+        messageLabel.setText("Enregistrement…");
+        task.setOnSucceeded(event -> {
             saved = true;
             close();
-        } catch (SQLException e) {
-            if (e.getErrorCode() == 1062) {
+        });
+        task.setOnFailed(event -> {
+            saveButton.setDisable(false);
+            Throwable failure = task.getException();
+            if (failure instanceof SQLException sql && sql.getErrorCode() == 1062) {
                 messageLabel.setText("Ce matricule existe déjà.");
             } else {
-                messageLabel.setText("Erreur de base de données.");
-                e.printStackTrace();
+                messageLabel.setText(failure == null || failure.getMessage() == null
+                        ? "Erreur d'enregistrement." : failure.getMessage());
+                if (failure != null) failure.printStackTrace();
             }
-        }
+        });
+        Thread thread = new Thread(task, "doctor-save");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     @FXML private void onAnnuler() { close(); }

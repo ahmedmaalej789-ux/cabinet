@@ -47,7 +47,7 @@
     <HBox spacing="10">
         <Button text="Annuler" styleClass="secondary-button"
                 HBox.hgrow="ALWAYS" maxWidth="Infinity" onAction="#onAnnuler"/>
-        <Button text="Enregistrer" styleClass="primary-button"
+        <Button fx:id="saveButton" text="Enregistrer" styleClass="primary-button"
                 HBox.hgrow="ALWAYS" maxWidth="Infinity" onAction="#onEnregistrer"/>
     </HBox>
 </VBox>

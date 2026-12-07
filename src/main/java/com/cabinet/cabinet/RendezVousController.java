@@ -6,11 +6,13 @@ import com.cabinet.cabinet.model.Patient;
 import com.cabinet.cabinet.model.RendezVous;
 import com.cabinet.cabinet.service.ExportService;
 import com.cabinet.cabinet.service.NotificationService;
+import com.cabinet.cabinet.service.AppointmentManagementService;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.concurrent.Task;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
@@ -39,6 +41,8 @@ public class RendezVousController {
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
 
     private final RendezVousDAO dao = new RendezVousDAO();
+    private final AppointmentManagementService appointmentService =
+            new AppointmentManagementService();
     private final ExportService exportService = new ExportService();
     private final NotificationService notificationService = new NotificationService();
     private final ObservableList<RendezVous> data = FXCollections.observableArrayList();
@@ -79,7 +83,7 @@ public class RendezVousController {
         colActions.setCellFactory(col -> new TableCell<>() {
             private final Button edit = new Button("Modifier");
             private final Button slip = new Button("Fiche PDF");
-            private final Button del = new Button("Supprimer");
+            private final Button del = new Button("Annuler");
             private final HBox box = new HBox(6, edit, slip, del);
             {
                 edit.getStyleClass().add("small-button");
@@ -105,14 +109,18 @@ public class RendezVousController {
     }
 
     private void loadData() {
-        try {
-            String statut = ALL.equals(filterBox.getValue()) ? null : filterBox.getValue();
-            String keyword = searchField.getText() == null ? "" : searchField.getText().trim();
-            data.setAll(dao.find(statut, keyword));
-        } catch (SQLException e) {
-            e.printStackTrace();
-            showAlert(Alert.AlertType.ERROR, "Erreur de base de données : " + e.getMessage());
-        }
+        String status = ALL.equals(filterBox.getValue()) ? null : filterBox.getValue();
+        String keyword = searchField.getText() == null ? "" : searchField.getText().trim();
+        Task<List<RendezVous>> task = new Task<>() {
+            @Override
+            protected List<RendezVous> call() throws SQLException {
+                return dao.find(status, keyword);
+            }
+        };
+        task.setOnSucceeded(event -> data.setAll(task.getValue()));
+        task.setOnFailed(event -> showAlert(Alert.AlertType.ERROR,
+                "Erreur de base de données : " + task.getException().getMessage()));
+        start(task, "appointments-load");
     }
 
     @FXML private void onAjouter() { openDialog(null); }
@@ -141,18 +149,33 @@ public class RendezVousController {
 
     private void delete(RendezVous r) {
         Alert a = new Alert(Alert.AlertType.CONFIRMATION,
-                "Supprimer le rendez-vous de " + r.getPatientNom() + " le "
+                "Annuler le rendez-vous de " + r.getPatientNom() + " le "
                         + DATE_FMT.format(r.getDateHeure()) + " ?", ButtonType.YES, ButtonType.NO);
         a.setHeaderText(null);
         if (a.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) return;
-        try {
-            dao.delete(r.getId());
-            notificationService.appointmentCancelled(r.getId());
+        Task<Boolean> task = new Task<>() {
+            @Override
+            protected Boolean call() throws SQLException {
+                appointmentService.cancel(r.getId());
+                try {
+                    notificationService.appointmentCancelled(r.getId());
+                    return false;
+                } catch (SQLException notificationFailure) {
+                    return true;
+                }
+            }
+        };
+        task.setOnSucceeded(event -> {
             loadData();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            showAlert(Alert.AlertType.ERROR, "Erreur de base de données : " + e.getMessage());
-        }
+            if (task.getValue()) {
+                showAlert(Alert.AlertType.WARNING,
+                        "Le rendez-vous est annulé, mais la notification n'a pas pu être créée.");
+            }
+        });
+        task.setOnFailed(event -> showAlert(Alert.AlertType.ERROR,
+                "Annulation ou notification impossible : "
+                        + task.getException().getMessage()));
+        start(task, "appointment-cancel");
     }
 
     // ===== EXPORTS =====
@@ -232,5 +255,11 @@ public class RendezVousController {
         Alert a = new Alert(type, message, ButtonType.OK);
         a.setHeaderText(null);
         a.showAndWait();
+    }
+
+    private void start(Task<?> task, String name) {
+        Thread thread = new Thread(task, name);
+        thread.setDaemon(true);
+        thread.start();
     }
 }

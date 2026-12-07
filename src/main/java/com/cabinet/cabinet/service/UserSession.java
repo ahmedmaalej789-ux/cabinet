@@ -40,6 +40,31 @@ public class UserSession {
         return currentUser != null && currentUser.isSecretary();
     }
 
+    public boolean isDoctor() {
+        return currentUser != null && currentUser.isDoctor();
+    }
+
+    public void requireClinicalAccess() {
+        if (!isAdmin() && !isDoctor()) {
+            throw new SecurityException(
+                    "Action non autorisée : accès au dossier médical réservé.");
+        }
+    }
+
+    public void requirePatientAdministration() {
+        if (!isAdmin() && !isSecretary()) {
+            throw new SecurityException(
+                    "Action non autorisée : gestion administrative des patients réservée.");
+        }
+    }
+
+    public void requireAppointmentManagement() {
+        if (!isAdmin() && !isSecretary()) {
+            throw new SecurityException(
+                    "Action non autorisée : gestion des rendez-vous réservée.");
+        }
+    }
+
     public void requireAdmin() {
         if (!isAdmin()) {
             throw new SecurityException("Action non autorisée : Privilèges Administrateur requis.");

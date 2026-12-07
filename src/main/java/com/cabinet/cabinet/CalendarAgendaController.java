@@ -25,6 +25,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import java.sql.SQLException;
 import javafx.util.StringConverter;
 import javafx.util.Duration;
 
@@ -757,17 +758,30 @@ public class CalendarAgendaController {
         confirmation.setHeaderText(null);
         if (confirmation.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) return;
 
-        Task<Void> task = new Task<>() {
+        Task<Boolean> task = new Task<>() {
             @Override
-            protected Void call() throws Exception {
+            protected Boolean call() throws Exception {
                 calendarService.cancelAppointment(appointment.getId());
-                notificationService.appointmentCancelled(appointment.getId());
-                return null;
+                try {
+                    notificationService.appointmentCancelled(appointment.getId());
+                    return false;
+                } catch (SQLException notificationFailure) {
+                    return true;
+                }
             }
         };
-        task.setOnSucceeded(event -> refresh());
-        task.setOnFailed(event ->
-                messageLabel.setText("Impossible d'annuler le rendez-vous."));
+        task.setOnSucceeded(event -> {
+            refresh();
+            if (task.getValue()) {
+                messageLabel.setText(
+                        "Rendez-vous annulé ; notification non disponible.");
+            }
+        });
+        task.setOnFailed(event -> {
+            refresh();
+            messageLabel.setText("Impossible d'annuler le rendez-vous : "
+                    + task.getException().getMessage());
+        });
         new Thread(task, "calendar-cancel-appointment").start();
     }
 }

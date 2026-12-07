@@ -3,49 +3,66 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
-      fx:controller="com.cabinet.cabinet.UtilisateurDialogController"
-      stylesheets="@style.css" styleClass="dialog-root" spacing="12" prefWidth="420">
-    <padding><Insets top="28" right="28" bottom="28" left="28"/></padding>
-
-    <VBox spacing="4">
-        <Label fx:id="titleLabel" text="Nouvel utilisateur" styleClass="card-title"/>
-        <Label fx:id="subtitleLabel" text="Créez un compte administrateur ou secrétaire" styleClass="card-sub"/>
-    </VBox>
-
-    <Region prefHeight="4"/>
-
-    <VBox spacing="6">
-        <Label text="Nom d'utilisateur" styleClass="field-label"/>
-        <TextField fx:id="usernameField" promptText="Ex: secretaire2"/>
-    </VBox>
-
-    <VBox spacing="6">
-        <Label text="Nom complet" styleClass="field-label"/>
-        <TextField fx:id="nomField" promptText="Ex: Amel Trabelsi"/>
-    </VBox>
-
-    <VBox spacing="6">
-        <Label text="Rôle" styleClass="field-label"/>
-        <ComboBox fx:id="roleBox" maxWidth="Infinity"/>
-    </VBox>
-
-    <VBox spacing="6">
-        <Label fx:id="passwordLabel" text="Mot de passe" styleClass="field-label"/>
-        <PasswordField fx:id="passwordField" promptText="6 caractères minimum"/>
-    </VBox>
-
-    <VBox spacing="6">
-        <Label text="Confirmer le mot de passe" styleClass="field-label"/>
-        <PasswordField fx:id="confirmField" promptText="••••••"/>
-    </VBox>
-
-    <Label fx:id="messageLabel" styleClass="error-label" wrapText="true"/>
-
-    <HBox spacing="10">
-        <Button text="Annuler" styleClass="secondary-button"
-                HBox.hgrow="ALWAYS" maxWidth="Infinity" onAction="#onAnnuler"/>
-        <Button text="Enregistrer" styleClass="primary-button"
-                HBox.hgrow="ALWAYS" maxWidth="Infinity" onAction="#onEnregistrer"/>
-    </HBox>
-</VBox>
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.cabinet.cabinet.UtilisateurDialogController"
+            stylesheets="@style.css" styleClass="dialog-root"
+            prefWidth="500" prefHeight="650" minWidth="420" minHeight="500">
+    <top>
+        <VBox spacing="4">
+            <padding><Insets top="24" right="28" bottom="16" left="28"/></padding>
+            <Label fx:id="titleLabel" text="Nouvel utilisateur" styleClass="card-title"/>
+            <Label fx:id="subtitleLabel"
+                   text="Créez un compte administrateur, secrétaire ou médecin"
+                   styleClass="card-sub" wrapText="true"/>
+        </VBox>
+    </top>
+    <center>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="dialog-scroll">
+            <content>
+                <VBox spacing="14">
+                    <padding><Insets top="6" right="28" bottom="16" left="28"/></padding>
+                    <VBox spacing="6">
+                        <Label text="Nom d'utilisateur" styleClass="field-label"/>
+                        <TextField fx:id="usernameField" promptText="Ex. secretaire2"/>
+                    </VBox>
+                    <VBox spacing="6">
+                        <Label text="Nom complet" styleClass="field-label"/>
+                        <TextField fx:id="nomField" promptText="Ex. Amel Trabelsi"/>
+                    </VBox>
+                    <VBox spacing="6">
+                        <Label text="Rôle" styleClass="field-label"/>
+                        <ComboBox fx:id="roleBox" maxWidth="Infinity"/>
+                    </VBox>
+                    <VBox fx:id="doctorSection" spacing="6" visible="false" managed="false">
+                        <Label text="Médecin associé" styleClass="field-label"/>
+                        <ComboBox fx:id="doctorBox" maxWidth="Infinity"
+                                  promptText="Sélectionner un médecin"/>
+                        <Label fx:id="doctorHintLabel" styleClass="card-sub"
+                               wrapText="true"/>
+                    </VBox>
+                    <VBox spacing="6">
+                        <Label fx:id="passwordLabel" text="Mot de passe" styleClass="field-label"/>
+                        <PasswordField fx:id="passwordField" promptText="6 caractères minimum"/>
+                    </VBox>
+                    <VBox spacing="6">
+                        <Label text="Confirmer le mot de passe" styleClass="field-label"/>
+                        <PasswordField fx:id="confirmField" promptText="Confirmer le mot de passe"/>
+                    </VBox>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+    <bottom>
+        <VBox spacing="10">
+            <padding><Insets top="12" right="28" bottom="22" left="28"/></padding>
+            <Label fx:id="messageLabel" styleClass="error-label" wrapText="true"/>
+            <HBox spacing="10" alignment="CENTER_RIGHT">
+                <Button text="Annuler" styleClass="secondary-button"
+                        minWidth="100" onAction="#onAnnuler"/>
+                <Button fx:id="saveButton" text="Créer le compte"
+                        styleClass="primary-button" minWidth="150"
+                        onAction="#onEnregistrer"/>
+            </HBox>
+        </VBox>
+    </bottom>
+</BorderPane>

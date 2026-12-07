@@ -18,7 +18,8 @@ public final class DatabaseMigrationRunner {
         this(List.of(
                 new V001InitialMetadataMigration(),
                 new V002DoctorSchedulesMigration(),
-                new V003DashboardNotificationsMigration()));
+                new V003DashboardNotificationsMigration(),
+                new V004ClinicalRecordsAndAuditMigration()));
     }
 
     DatabaseMigrationRunner(List<Migration> migrations) {
@@ -30,10 +31,24 @@ public final class DatabaseMigrationRunner {
     public void run() throws SQLException {
         try (Connection connection = DBConnection.getConnection()) {
             ensureHistoryTable(connection);
+            ensureLegacyUserTable(connection);
 
             for (Migration migration : migrations) {
                 runMigration(connection, migration);
             }
+        }
+    }
+
+    private void ensureLegacyUserTable(Connection connection) throws SQLException {
+        String sql = "CREATE TABLE IF NOT EXISTS utilisateur ("
+                + "id INT AUTO_INCREMENT PRIMARY KEY, "
+                + "username VARCHAR(50) NOT NULL UNIQUE, "
+                + "password_hash VARCHAR(100) NOT NULL, "
+                + "nom_complet VARCHAR(100), "
+                + "role VARCHAR(30) NOT NULL DEFAULT 'SECRETARY'"
+                + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+        try (Statement statement = connection.createStatement()) {
+            statement.executeUpdate(sql);
         }
     }
 

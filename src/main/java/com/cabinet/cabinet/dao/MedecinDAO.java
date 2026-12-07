@@ -63,10 +63,15 @@ public class MedecinDAO {
 
     // Ajouter
     public void insert(Medecin m) throws SQLException {
+        try (Connection c = DBConnection.getConnection()) {
+            insert(c, m);
+        }
+    }
+
+    public void insert(Connection c, Medecin m) throws SQLException {
         String sql = "INSERT INTO medecin (matricule, nom, prenom, specialite, telephone) "
                 + "VALUES (?, ?, ?, ?, ?)";
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, m.getMatricule());
             ps.setString(2, m.getNom());
             ps.setString(3, m.getPrenom());
@@ -78,10 +83,15 @@ public class MedecinDAO {
 
     // Modifier (le matricule identifie le médecin et ne change pas)
     public void update(Medecin m) throws SQLException {
+        try (Connection c = DBConnection.getConnection()) {
+            update(c, m);
+        }
+    }
+
+    public void update(Connection c, Medecin m) throws SQLException {
         String sql = "UPDATE medecin SET nom = ?, prenom = ?, specialite = ?, telephone = ? "
                 + "WHERE matricule = ?";
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, m.getNom());
             ps.setString(2, m.getPrenom());
             ps.setString(3, m.getSpecialite());

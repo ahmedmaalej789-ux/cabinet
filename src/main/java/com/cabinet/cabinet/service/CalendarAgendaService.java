@@ -15,14 +15,30 @@ import java.util.List;
 public class CalendarAgendaService {
     private final RendezVousDAO rendezVousDAO;
     private final MedecinDAO medecinDAO;
+    private final AppointmentManagementService appointmentManagementService;
 
     public CalendarAgendaService() {
         this(new RendezVousDAO(), new MedecinDAO());
     }
 
     public CalendarAgendaService(RendezVousDAO rendezVousDAO, MedecinDAO medecinDAO) {
+        this(rendezVousDAO, medecinDAO, new AuditService());
+    }
+
+    public CalendarAgendaService(
+            RendezVousDAO rendezVousDAO, MedecinDAO medecinDAO,
+            AuditService auditService) {
+        this(rendezVousDAO, medecinDAO, auditService,
+                new AppointmentManagementService(rendezVousDAO, auditService));
+    }
+
+    public CalendarAgendaService(
+            RendezVousDAO rendezVousDAO, MedecinDAO medecinDAO,
+            AuditService auditService,
+            AppointmentManagementService appointmentManagementService) {
         this.rendezVousDAO = rendezVousDAO;
         this.medecinDAO = medecinDAO;
+        this.appointmentManagementService = appointmentManagementService;
     }
 
     public List<Medecin> listDoctors() throws SQLException {
@@ -55,8 +71,7 @@ public class CalendarAgendaService {
         if (!session.isAdmin() && !session.isSecretary()) {
             throw new SecurityException("Action non autorisee.");
         }
-        RendezVousDAO dao = rendezVousDAO;
-        dao.cancel(appointmentId);
+        appointmentManagementService.cancel(appointmentId);
     }
 
     public LocalDate startOfWeek(LocalDate date) {
